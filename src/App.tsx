@@ -69,7 +69,7 @@ export function App() {
   const [text, setText] = useState("");
   const query = text.trim();
   const directory = useDirectory(query);
-  const forecast = useForecast(view !== "classic");
+  const forecast = useForecast();
   const [forecastOpen, setForecastOpen] = useState(false);
 
   useEffect(() => save({ favourites, last: state.station, volume, view: chosen }), [favourites, state.station, volume, chosen]);
@@ -181,7 +181,7 @@ export function App() {
           </div>
         </header>
 
-        <main className="mx-auto flex max-w-[68rem] flex-col gap-4 px-4 pt-5 pb-44 sm:px-8 sm:pt-7">
+        <main className="mx-auto flex max-w-[68rem] flex-col gap-4 px-4 pt-5 pb-64 sm:px-8 sm:pt-7">
           <p role="status" className="text-ink-muted empty:hidden">
             {notice}
           </p>
@@ -203,11 +203,9 @@ export function App() {
         </main>
 
         <PlayerBar state={state} volume={volume} onVolume={changeVolume}>
-          {view === "light" && (
-            <div className="bike-corner">
-              <Bike forecast={forecast} />
-            </div>
-          )}
+          <div className="bike-corner">
+            <Bike forecast={forecast} />
+          </div>
         </PlayerBar>
       </div>
     </>

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Podpowiada w widokach graficznych, czy dzisiejsza pogoda we Wrocławiu pozwala dojechać do pracy rowerem.
+Podpowiada, czy dzisiejsza pogoda we Wrocławiu pozwala dojechać do pracy rowerem.
 
 ## ADDED Requirements
 
@@ -48,7 +48,7 @@ Droga SHALL być uznana za suchą, gdy suma opadów w 4 godzinach przed przejazd
 - **THEN** ten warunek nie blokuje motocykla
 
 ### Requirement: Kiedy widać ocenę
-Ocena na dziś SHALL być widoczna w widoku animowanym i lekkim o każdej porze i każdego dnia. W widoku klasycznym MUST NOT być widoczna ani pobierana prognoza. Aplikacja otwarta przez noc pokazuje ocenę na nowy dzień bez przeładowania.
+Ocena na dziś SHALL być widoczna w każdym widoku o każdej porze i każdego dnia. Aplikacja otwarta przez noc pokazuje ocenę na nowy dzień bez przeładowania.
 
 #### Scenario: Wieczór w weekend
 - **WHEN** w sobotę o 22:00 otwarty jest widok lekki
@@ -56,7 +56,7 @@ Ocena na dziś SHALL być widoczna w widoku animowanym i lekkim o każdej porze 
 
 #### Scenario: Widok klasyczny
 - **WHEN** użytkownik przełącza na widok klasyczny
-- **THEN** pojazdu nie ma
+- **THEN** pojazd stoi nieruchomo nad odtwarzaczem
 
 ### Requirement: Tarcza i ruch
 W widoku animowanym pojazd SHALL stać na okrągłej tarczy w prawym dolnym rogu i jechać przez minutę. Prognoza SHALL pojawiać się z animacją na środku ekranu, bez ramki, a w widoku animowanym chmurki MUST w tym czasie ustąpić ze środka. W widoku lekkim pojazd SHALL stać na tarczy w prawym dolnym rogu nad odtwarzaczem i MUST być nieruchomy, a przy ustawieniu systemu „mniej ruchu” nic nie może się animować.

@@ -11,7 +11,7 @@ Rano widać od razu, czy da się dziś dojechać do pracy rowerem, bez sprawdzan
 - Sucha droga: suma opadów z 4 godzin przed każdym przejazdem (4–8 i 12–16) poniżej 1 mm.
 - Prognoza z Open-Meteo (bez klucza, bez backendu) dla Wrocławia.
 
-Założenia do potwierdzenia: tylko Wrocław (bez pytania o lokalizację), o każdej porze (po obejrzeniu, zamiast okna 5:00–9:00), widok klasyczny bez zmian.
+Założenia do potwierdzenia: tylko Wrocław (bez pytania o lokalizację), o każdej porze (po obejrzeniu, zamiast okna 5:00–9:00), także w widoku klasycznym (po obejrzeniu).
 
 ## Capabilities
 

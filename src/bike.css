@@ -149,7 +149,7 @@
   display: none;
 }
 
-/* The graphic views: a round badge in the bottom right corner, a little window onto the road. */
+/* All the views: a round badge in the bottom right corner, a little window onto the road. */
 .bike-corner {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
@@ -223,8 +223,8 @@ body:has(.sky-night) .bike-corner {
 body:has(#sky-search[open]) .bike-corner {
   display: none;
 }
-/* The light view: the same badge, standing on the player, still and without shadows. */
-.light .bike-corner {
+/* The light and classic views: the same badge, standing on the player, still and without shadows. */
+.player .bike-corner {
   position: absolute;
   right: max(12px, env(safe-area-inset-right));
   bottom: calc(100% + 8px);
@@ -240,7 +240,7 @@ body:has(#sky-search[open]) .bike-corner {
   }
 }
 @media (width < 56rem) {
-  .light .bike-corner {
+  .player .bike-corner {
     --sheet-bottom: calc(env(safe-area-inset-bottom) + 250px);
   }
 }
@@ -306,7 +306,7 @@ body:has(#sky-search[open]) .bike-corner {
     translate: -30px -18px;
   }
 }
-/* The light view has nothing that moves out of the way: the haze is the sky itself, and covers the stations. */
-.light [popover]::backdrop {
+/* The light and classic views have nothing that moves out of the way: the haze is the sky itself, and covers the stations. */
+.player [popover]::backdrop {
   background: linear-gradient(rgb(170 217 252 / 0.97), rgb(232 244 255 / 0.97));
 }

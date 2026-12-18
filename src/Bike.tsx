@@ -3,11 +3,10 @@ import "./bike.css";
 import { decimal, degrees, fetchForecast, type Forecast, type Hour, type Kind, kind, level, LEVELS, reasons, RIDES } from "./bike";
 
 const REFRESH = 30 * 60_000;
-/** The forecast, asked for again every half an hour; null until it comes. Nothing is asked for while inactive. */
-export function useForecast(active: boolean): Forecast | null {
+/** The forecast, asked for again every half an hour; null until it comes. */
+export function useForecast(): Forecast | null {
   const [forecast, setForecast] = useState<Forecast | null>(null);
   useEffect(() => {
-    if (!active) return;
     const controller = new AbortController();
     let asked = 0;
     let day = 0;
@@ -33,8 +32,8 @@ export function useForecast(active: boolean): Forecast | null {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [active]);
-  return active ? forecast : null;
+  }, []);
+  return forecast;
 }
 
 /** A red motorcycle when the weather allows it, a silver van when not. A tap opens the forecast. */

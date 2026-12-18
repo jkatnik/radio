@@ -40,7 +40,7 @@ Silnik animowanego jest w `src/sky.js` (jeden canvas), reszta w `src/Sky.tsx`. D
 
 ## Rower czy bus
 
-W widoku animowanym i lekkim o każdej porze widać czerwony motocykl (można jechać) albo srebrny bus (nie). Dotknięcie otwiera prognozę. Dane: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, darmowe do użytku niekomercyjnego), Wrocław. Progi są w `src/bike.ts`.
+W każdym widoku o każdej porze widać czerwony motocykl (można jechać) albo srebrny bus (nie). Dotknięcie otwiera prognozę. Dane: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, darmowe do użytku niekomercyjnego), Wrocław. Progi są w `src/bike.ts`.
 
 ## Wdrożenie
 

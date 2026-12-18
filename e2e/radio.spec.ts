@@ -357,11 +357,11 @@ test.describe("bike weather", () => {
   const van = (page: Page) => page.getByRole("button", { name: /^Bus: .*Prognoza/ });
   const strip = (page: Page) => page.getByRole("dialog", { name: "Prognoza" });
 
-  test("a vehicle opens and closes the forecast; not in the classic view", async ({ page }) => {
+  test("a vehicle opens and closes the forecast, in every view", async ({ page }) => {
     await forecast(page);
     await page.clock.setFixedTime(new Date(2026, 11, 15, 7));
     await page.reload();
-    for (const next of ["Widok lekki", "Widok klasyczny"]) {
+    for (const next of ["Widok lekki", "Widok klasyczny", "Widok animowany"]) {
       await expect(strip(page)).toBeHidden();
       await van(page).click();
       await expect(strip(page)).toContainText("deszcz 40% 16–17");
@@ -376,8 +376,6 @@ test.describe("bike weather", () => {
       await expect(strip(page)).toBeHidden();
       await page.getByRole("button", { name: next }).click();
     }
-    await expect(player(page)).toBeVisible();
-    await expect(van(page)).toHaveCount(0);
   });
 
   test("the badge sits in the bottom right corner and drives only when motion is welcome", async ({ page }) => {
