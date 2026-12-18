@@ -254,6 +254,19 @@ test.describe("animated view", () => {
     await expect(cloud(page, "TOK FM")).toBeVisible();
   });
 
+  test("?skin= forces a view, but does not change the remembered one", async ({ page }) => {
+    const toClassic = page.getByRole("button", { name: "Widok klasyczny" });
+    const toAnimated = page.getByRole("button", { name: "Widok animowany" });
+    await page.goto("/?skin=classic");
+    await expect(toAnimated).toBeVisible();
+    await page.goto("/?skin=unknown");
+    await toClassic.click();
+    await page.goto("/?skin=clouds");
+    await expect(toClassic).toBeVisible();
+    await page.goto("/");
+    await expect(toAnimated).toBeVisible();
+  });
+
   test("the sun sets the volume; on iPhone it does not", async ({ page }) => {
     const slider = page.getByRole("slider", { name: "Głośność" });
     if (test.info().project.name === "iPhone 14") return expect(slider).toHaveCount(0);

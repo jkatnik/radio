@@ -11,6 +11,7 @@
 - [x] 2.2 Dodać panel wyszukiwania z katalogiem; test sprawdza wybór stacji, Escape i nazwę z kodem HTML
 - [x] 2.3 Dodać głośność słońcem i przełącznik widoków; testy obejmują przeciąganie, wyciszenie, iPhone'a i pamięć wyboru
 - [x] 2.4 Obejrzeć zrzuty ekranu telefonu, tabletu i desktopu w dzień i w nocy
+- [x] 2.5 Dodać parametr `?skin=`; test sprawdza oba widoki, nieznaną wartość i zachowanie zapamiętanego wyboru
 
 ## 3. Wdrożenie
 

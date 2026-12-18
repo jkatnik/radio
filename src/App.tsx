@@ -9,6 +9,9 @@ import { BUILTIN, initials, matches, type Station } from "./stations";
 import { load, save } from "./storage";
 
 const saved = load();
+/** ?skin=clouds or ?skin=classic forces a view without changing the remembered one. */
+const SKINS = new Map<string | null, typeof saved.view>([["clouds", "sky"], ["classic", "classic"]]);
+const forced = SKINS.get(new URLSearchParams(location.search).get("skin"));
 const audio = new Audio();
 const volumeWorks = canSetVolume(audio, isIos());
 if (volumeWorks) audio.volume = saved.volume;
@@ -53,12 +56,13 @@ export function App() {
   const state = useSyncExternalStore(player.subscribe, player.getState);
   const [favourites, setFavourites] = useState(saved.favourites);
   const [volume, setVolume] = useState(saved.volume);
-  const [view, setView] = useState(saved.view);
+  const [chosen, setChosen] = useState(saved.view);
+  const [view, setView] = useState(forced ?? saved.view);
   const [text, setText] = useState("");
   const query = text.trim();
   const directory = useDirectory(query);
 
-  useEffect(() => save({ favourites, last: state.station, volume, view }), [favourites, state.station, volume, view]);
+  useEffect(() => save({ favourites, last: state.station, volume, view: chosen }), [favourites, state.station, volume, chosen]);
 
   const isFavourite = (station: Station) => favourites.some(({ id }) => id === station.id);
   const known = [...favourites, ...BUILTIN.filter((station) => !isFavourite(station))];
@@ -84,6 +88,7 @@ export function App() {
   function show(next: typeof view) {
     setText("");
     setView(next);
+    setChosen(next);
   }
 
   const notice = directory?.failed

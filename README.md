@@ -28,6 +28,8 @@ Wbudowane stacje są w `src/stations.ts`. Adres musi być po HTTPS. `id` zostaje
 
 ## Widok animowany
 
+Widok można wymusić adresem: `?skin=clouds` (animowany) albo `?skin=classic`. Zapamiętany wybór się przez to nie zmienia.
+
 Silnik jest w `src/sky.js` (jeden canvas), reszta w `src/Sky.tsx`. Do oglądania można wymusić porę dnia albo efekt końcówką adresu: `#noc`, `#dzien`, `#deszcz`, `#snieg`, `#grad`, `#tecza`, `#pioruny`, `#pegazy`, `#kaczki`, `#ufo`. Krój pisma Anybody ma licencję OFL (`src/fonts/OFL.txt`).
 
 ## Wdrożenie

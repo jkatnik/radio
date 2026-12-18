@@ -13,6 +13,13 @@ Aplikacja SHALL mieć widok animowany (domyślny) i klasyczny, przełączane jed
 - **WHEN** stacja gra, a użytkownik wybiera „Widok klasyczny”
 - **THEN** stacja gra dalej bez przerwy, a po ponownym otwarciu aplikacja pokazuje widok klasyczny
 
+### Requirement: Widok wymuszony adresem
+Parametr `skin` w adresie SHALL wymuszać widok: `clouds` animowany, `classic` klasyczny. MUST NOT zmieniać zapamiętanego wyboru, a nieznana wartość jest pomijana.
+
+#### Scenario: Link do widoku animowanego
+- **WHEN** zapamiętany jest widok klasyczny, a użytkownik otwiera adres z `?skin=clouds`
+- **THEN** widzi widok animowany, a po otwarciu adresu bez parametru znów klasyczny
+
 ### Requirement: Stacje jako chmurki
 W widoku animowanym dotknięcie chmurki SHALL włączać stację i przesuwać ją na środek, a dotknięcie grającej MUST ją zatrzymać. Ulubione mają żółtą chmurkę i czerwone serduszko. Gdy nie wszystkie się mieszczą, pierwszeństwo mają grająca i ulubione.
 
