@@ -28,9 +28,11 @@ Wbudowane stacje są w `src/stations.ts`. Adres musi być po HTTPS. `id` zostaje
 
 ## Widok animowany
 
-Widok można wymusić adresem: `?skin=clouds` (animowany) albo `?skin=classic`. Zapamiętany wybór się przez to nie zmienia.
+Widok można wymusić adresem: `?skin=clouds` (animowany), `?skin=light` (lekki) albo `?skin=classic`. Zapamiętany wybór się przez to nie zmienia.
 
-Silnik jest w `src/sky.js` (jeden canvas), reszta w `src/Sky.tsx`. Do oglądania można wymusić porę dnia albo efekt końcówką adresu: `#noc`, `#dzien`, `#deszcz`, `#snieg`, `#grad`, `#tecza`, `#pioruny`, `#pegazy`, `#kaczki`, `#ufo`. Krój pisma Anybody ma licencję OFL (`src/fonts/OFL.txt`).
+Widok lekki to ten sam kod co klasyczny, tylko inny wygląd (`src/light.css`), bez canvasa i bez stałej animacji; na starym tablecie zużywa najmniej procesora. Jeden przycisk w prawym górnym rogu przełącza widoki w kółko.
+
+Silnik animowanego jest w `src/sky.js` (jeden canvas), reszta w `src/Sky.tsx`. Do oglądania można wymusić porę dnia albo efekt końcówką adresu: `#noc`, `#dzien`, `#deszcz`, `#snieg`, `#grad`, `#tecza`, `#pioruny`, `#pegazy`, `#kaczki`, `#ufo`. Krój pisma Anybody ma licencję OFL (`src/fonts/OFL.txt`).
 
 ## Wdrożenie
 

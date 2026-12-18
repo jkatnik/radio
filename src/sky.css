@@ -45,8 +45,8 @@
     z-index: 3;
     display: flex;
     justify-content: flex-end;
-    gap: 4px;
-    padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0;
+    /* The place on the right belongs to .view-switch. */
+    padding: env(safe-area-inset-top) calc(max(12px, env(safe-area-inset-right)) + 56px) 0;
     pointer-events: none;
   }
   &.sky-night header {

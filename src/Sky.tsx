@@ -18,7 +18,6 @@ type Props = {
   onPlay: (station: Station) => void;
   onStop: () => void;
   onToggleFavourite: (station: Station) => void;
-  onClassic: () => void;
   text: string;
   onText: (text: string) => void;
   sections: { title: string; stations: Station[] }[];
@@ -91,9 +90,6 @@ export function Sky(props: Props) {
         {state.station ? `${state.station.name}: ${props.statusText}` : "Wybierz stację"}
       </p>
       <header data-part="app">
-        <button type="button" className="sky-icon" aria-label="Widok klasyczny" title="Widok klasyczny" onClick={props.onClassic}>
-          <Glyph d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7A2.5 2.5 0 0 1 6 4.5zM3.5 9.5h17M3.5 14.5h17" />
-        </button>
         <button ref={opener} type="button" className="sky-icon" aria-label="Szukaj stacji" title="Szukaj stacji" aria-expanded={search} aria-controls="sky-search" onClick={search ? close : open}>
           <Glyph d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5l5 5" />
         </button>

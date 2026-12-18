@@ -88,3 +88,10 @@ test("directory: an HTTP error, a timeout and an abort reject", async () => {
   controller.abort();
   await aborted;
 });
+
+test("remembers the light view; an unknown view means the animated one", () => {
+  stored(JSON.stringify({ view: "light" }));
+  expect(load().view).toBe("light");
+  stored(JSON.stringify({ view: "other" }));
+  expect(load().view).toBe("sky");
+});

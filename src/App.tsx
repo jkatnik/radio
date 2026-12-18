@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { searchDirectory } from "./directory";
 import { canPrompt, dismiss, dismissedRecently, isInstalled, isIos, onInstallChange, prompt } from "./install";
@@ -6,11 +6,12 @@ import { HEART } from "./heart";
 import { canSetVolume, connectMediaSession, createPlayer, type PlayerState } from "./player";
 import { Sky } from "./Sky";
 import { BUILTIN, initials, matches, type Station } from "./stations";
-import { load, save } from "./storage";
+import { load, save, type View, VIEWS } from "./storage";
+import "./light.css";
 
 const saved = load();
-/** ?skin=clouds or ?skin=classic forces a view without changing the remembered one. */
-const SKINS = new Map<string | null, typeof saved.view>([["clouds", "sky"], ["classic", "classic"]]);
+/** ?skin=clouds, ?skin=light or ?skin=classic forces a view without changing the remembered one. */
+const SKINS = new Map<string | null, View>([["clouds", "sky"], ["light", "light"], ["classic", "classic"]]);
 const forced = SKINS.get(new URLSearchParams(location.search).get("skin"));
 const audio = new Audio();
 const volumeWorks = canSetVolume(audio, isIos());
@@ -25,6 +26,12 @@ const STATUS_STYLE = {
   connecting: "bg-neutral-soft text-ink-muted",
   playing: "bg-ok-soft text-ok",
   error: "bg-danger-soft text-danger",
+};
+
+const VIEW = {
+  sky: { label: "Widok animowany", icon: "M7 18.5h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.5 4.5 0 0 0 7 18.5z" },
+  light: { label: "Widok lekki", icon: "M3 19q4.5-7 9-3t9-4v7zM9.5 6.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" },
+  classic: { label: "Widok klasyczny", icon: "M6 4.5h12A2.5 2.5 0 0 1 20.5 7v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7A2.5 2.5 0 0 1 6 4.5zM3.5 9.5h17M3.5 14.5h17" },
 };
 
 type Directory = { query: string; stations: Station[]; failed: boolean };
@@ -64,6 +71,11 @@ export function App() {
 
   useEffect(() => save({ favourites, last: state.station, volume, view: chosen }), [favourites, state.station, volume, chosen]);
 
+  // The animated view colours the system bar itself, by day and by night.
+  useEffect(() => {
+    if (view !== "sky") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", view === "light" ? "#5fb2f7" : "#ffffff");
+  }, [view]);
+
   const isFavourite = (station: Station) => favourites.some(({ id }) => id === station.id);
   const known = [...favourites, ...BUILTIN.filter((station) => !isFavourite(station))];
   const fromDirectory = (directory?.stations ?? []).filter((station) => !known.some(({ id, url }) => id === station.id || url === station.url));
@@ -85,7 +97,7 @@ export function App() {
     setVolume(value);
   }
 
-  function show(next: typeof view) {
+  function show(next: View) {
     setText("");
     setView(next);
     setChosen(next);
@@ -99,86 +111,91 @@ export function App() {
         ? "Nie znaleziono stacji"
         : null;
 
+  // One button for all the views: it keeps its place and the focus while they change under it.
+  const next = VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length]!;
+  const viewSwitch = (
+    <button type="button" className="view-switch" aria-label={VIEW[next].label} title={VIEW[next].label} onClick={() => show(next)}>
+      <Icon className="size-6">
+        <path d={VIEW[next].icon} />
+      </Icon>
+    </button>
+  );
+
   if (view === "sky") {
     return (
-      <Sky
-        state={state}
-        statusText={STATUS_TEXT[state.status]}
-        stations={known}
-        favourites={favourites}
-        volume={volume}
-        volumeWorks={volumeWorks}
-        onVolume={changeVolume}
-        onPlay={player.play}
-        onStop={player.stop}
-        onToggleFavourite={toggleFavourite}
-        onClassic={() => show("classic")}
-        text={text}
-        onText={setText}
-        sections={sections}
-        notice={notice}
-      >
-        <InstallOffer />
-      </Sky>
+      <>
+        {viewSwitch}
+        <Sky
+          state={state}
+          statusText={STATUS_TEXT[state.status]}
+          stations={known}
+          favourites={favourites}
+          volume={volume}
+          volumeWorks={volumeWorks}
+          onVolume={changeVolume}
+          onPlay={player.play}
+          onStop={player.stop}
+          onToggleFavourite={toggleFavourite}
+          text={text}
+          onText={setText}
+          sections={sections}
+          notice={notice}
+        >
+          <InstallOffer />
+        </Sky>
+      </>
     );
   }
 
   return (
     <>
-      <header className="border-b border-line bg-surface-raised px-4 pt-[env(safe-area-inset-top)] sm:px-8">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3.5">
-          <h1 className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-            <img src="/icon.svg" alt="" width="28" height="28" />
-            Radio
-          </h1>
-          <button
-            type="button"
-            onClick={() => show("sky")}
-            className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3.5 font-medium hover:bg-surface-hover sm:order-1"
-          >
-            <Icon className="size-5 text-accent">
-              <path d="M7 18.5h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.5 4.5 0 0 0 7 18.5z" />
-            </Icon>
-            Widok animowany
-          </button>
-          <label htmlFor="search" className="sr-only">
-            Szukaj stacji
-          </label>
-          <input
-            id="search"
-            type="search"
-            autoComplete="off"
-            maxLength={60}
-            placeholder="Szukaj stacji"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            className="min-h-11 w-full rounded-lg border border-line bg-surface-raised px-3 text-base placeholder:text-ink-muted sm:ml-auto sm:w-72 sm:text-sm"
-          />
-        </div>
-      </header>
+      {viewSwitch}
+      <div className={view}>
+        <header className="border-b border-line bg-surface-raised px-4 pt-[env(safe-area-inset-top)] sm:px-8">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3.5 sm:pr-14">
+            <h1 className="flex min-h-11 items-center gap-2.5 text-lg font-semibold tracking-tight">
+              <img src="/icon.svg" alt="" width="28" height="28" />
+              Radio
+            </h1>
+            <label htmlFor="search" className="sr-only">
+              Szukaj stacji
+            </label>
+            <input
+              id="search"
+              type="search"
+              autoComplete="off"
+              maxLength={60}
+              placeholder="Szukaj stacji"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              className="min-h-11 w-full rounded-lg border border-line bg-surface-raised px-3 text-base placeholder:text-ink-muted sm:ml-auto sm:w-72 sm:text-sm"
+            />
+          </div>
+        </header>
 
-      <main className="mx-auto flex max-w-[68rem] flex-col gap-4 px-4 pt-5 pb-44 sm:px-8 sm:pt-7">
-        <p role="status" className="text-ink-muted empty:hidden">
-          {notice}
-        </p>
+        <main className="mx-auto flex max-w-[68rem] flex-col gap-4 px-4 pt-5 pb-44 sm:px-8 sm:pt-7">
+          <p role="status" className="text-ink-muted empty:hidden">
+            {notice}
+          </p>
 
-        <div className={`grid items-start gap-4 sm:gap-6 ${sections.length > 1 ? "lg:grid-cols-2" : ""}`}>
-          {sections.map(({ title, stations }) => (
-            <section key={title} className="overflow-clip rounded-xl border border-line bg-surface-raised shadow-card">
-              <h2 className="border-b border-line px-5 py-3.5 text-[0.9375rem] font-semibold tracking-tight">{title}</h2>
-              <ul role="list" className="divide-y divide-line">
-                {stations.map((station) => (
-                  <Row key={station.id} station={station} state={state} favourite={isFavourite(station)} onToggle={() => toggleFavourite(station)} />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+          <div className={`grid items-start gap-4 sm:gap-6 ${sections.length > 1 ? "lg:grid-cols-2" : ""}`}>
+            {sections.map(({ title, stations }) => (
+              <section key={title} className="overflow-clip rounded-xl border border-line bg-surface-raised shadow-card">
+                <h2 className="border-b border-line px-5 py-3.5 text-[0.9375rem] font-semibold tracking-tight">{title}</h2>
+                <ul role="list" className="divide-y divide-line">
+                  {stations.map((station) => (
+                    <Row key={station.id} station={station} state={state} favourite={isFavourite(station)} onToggle={() => toggleFavourite(station)} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
 
-        <InstallOffer />
-      </main>
+          <InstallOffer />
+        </main>
 
-      <PlayerBar state={state} volume={volume} onVolume={changeVolume} />
+        <PlayerBar state={state} volume={volume} onVolume={changeVolume} />
+      </div>
     </>
   );
 }
@@ -186,7 +203,7 @@ export function App() {
 function Row({ station, state, favourite, onToggle }: { station: Station; state: PlayerState; favourite: boolean; onToggle: () => void }) {
   const active = state.station?.id === station.id && state.status !== "stopped";
   return (
-    <li className={`flex items-center pr-2 ${active ? "bg-accent-soft" : "hover:bg-surface-hover"}`}>
+    <li data-favourite={favourite || undefined} className={`flex items-center pr-2 ${active ? "bg-accent-soft" : "hover:bg-surface-hover"}`}>
       <button
         type="button"
         aria-current={active || undefined}
@@ -224,7 +241,7 @@ function Row({ station, state, favourite, onToggle }: { station: Station; state:
 function Tile({ station }: { station: Station }) {
   const [broken, setBroken] = useState<string>();
   return (
-    <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-neutral-soft text-xs font-semibold text-ink-muted" aria-hidden="true">
+    <span className="tile grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-neutral-soft text-xs font-semibold text-ink-muted" aria-hidden="true">
       {station.logo && broken !== station.logo ? (
         <img src={station.logo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(station.logo)} className="size-full object-contain" />
       ) : (
@@ -267,7 +284,7 @@ function PlayerBar({ state: { station, status }, volume, onVolume }: { state: Pl
               <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />
             </Icon>
             <span className="sr-only">Głośność</span>
-            <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => onVolume(event.target.valueAsNumber)} className="h-11 min-w-0 flex-1" />
+            <input type="range" min="0" max="1" step="0.05" value={volume} style={{ "--level": volume } as CSSProperties} onChange={(event) => onVolume(event.target.valueAsNumber)} className="h-11 min-w-0 flex-1" />
           </label>
         )}
       </div>

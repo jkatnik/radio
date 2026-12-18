@@ -1,6 +1,6 @@
 # Wygląd
 
-Aplikacja ma dwa widoki o wspólnej logice: animowany (domyślny) i klasyczny.
+Aplikacja ma trzy widoki o wspólnej logice: animowany (domyślny), lekki i klasyczny. Przełącza je w kółko jeden okrągły przycisk w prawym górnym rogu, zawsze w tym samym miejscu, z ikoną następnego widoku.
 
 # Widok animowany
 
@@ -12,6 +12,16 @@ Krajobraz z lotu ptaka z miasteczkiem 3D na dole (decyzje użytkownika z makiety
 - Dotknięcie chmurki daje losowy, zabawny efekt na kilka sekund.
 - Wyszukiwarka nie ma ramki ani tła. Chmurki uciekają przed nią na lewy brzeg jak wystraszone owce, na tyle wolno, żeby dało się to obejrzeć.
 - Przy `prefers-reduced-motion` obraz stoi. Gdy radio milczy, animacja zasypia po minucie.
+
+# Widok lekki
+
+Ten sam układ co klasyczny, ale jako krajobraz (decyzja użytkownika 2026-12-18, na stary tablet). Style są w `src/light.css`, wszystkie pod `.light`.
+
+- Niebo to gradient, wzgórza jeden mały obraz pod odtwarzaczem. Bez canvasa, filtrów, rozmyć i cieni.
+- Stacje to chmurki w siatce, ulubione pierwsze, żółte z czerwonym serduszkiem. Grająca jest niebieska i większa. Napisy krojem Anybody, granatowe.
+- Głośność to słońce na zwykłym suwaku. Odtwarzacz stoi na trawie.
+- Nic nie rusza się samo, także podczas grania. Ruchem jest tylko krótkie ściśnięcie chmurki po dotknięciu, wyłączone przy `prefers-reduced-motion`.
+- Bez wersji nocnej.
 
 # Widok klasyczny
 

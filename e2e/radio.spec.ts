@@ -46,7 +46,10 @@ const test = base.extend<{ broken: boolean; classic: boolean }>({
       [silence, broken] as const,
     );
     await page.goto("/");
-    if (classic) await page.getByRole("button", { name: "Widok klasyczny" }).click();
+    if (classic) {
+      await page.getByRole("button", { name: "Widok lekki" }).click();
+      await page.getByRole("button", { name: "Widok klasyczny" }).click();
+    }
     await use(page);
   },
 });
@@ -244,6 +247,7 @@ test.describe("animated view", () => {
   test("the chosen view is remembered and the music plays through the switch", async ({ page }) => {
     await cloud(page, "TOK FM").click();
     await expect(status(page)).toHaveText("TOK FM: Na żywo");
+    await page.getByRole("button", { name: "Widok lekki" }).click();
     await page.getByRole("button", { name: "Widok klasyczny" }).click();
     await expect(player(page)).toContainText("TOK FMNa żywo");
     expect(await page.evaluate(() => (window as any).__requested.length)).toBe(1);
@@ -255,16 +259,29 @@ test.describe("animated view", () => {
   });
 
   test("?skin= forces a view, but does not change the remembered one", async ({ page }) => {
+    const toLight = page.getByRole("button", { name: "Widok lekki" });
     const toClassic = page.getByRole("button", { name: "Widok klasyczny" });
     const toAnimated = page.getByRole("button", { name: "Widok animowany" });
     await page.goto("/?skin=classic");
     await expect(toAnimated).toBeVisible();
     await page.goto("/?skin=unknown");
+    await toLight.click();
     await toClassic.click();
     await page.goto("/?skin=clouds");
+    await expect(toLight).toBeVisible();
+    await page.goto("/?skin=light");
     await expect(toClassic).toBeVisible();
     await page.goto("/");
     await expect(toAnimated).toBeVisible();
+  });
+
+  test("one switch cycles the views and never moves", async ({ page }) => {
+    const corner = async () => (await page.locator(".view-switch").boundingBox())!;
+    const first = await corner();
+    for (const next of ["Widok lekki", "Widok klasyczny", "Widok animowany"]) {
+      await page.getByRole("button", { name: next }).click();
+      expect(await corner()).toEqual(first);
+    }
   });
 
   test("the sun sets the volume; on iPhone it does not", async ({ page }) => {
@@ -290,5 +307,29 @@ test.describe("animated view", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await cloud(page, "TOK FM").click();
     await expect(status(page)).toHaveText("TOK FM: Na żywo");
+  });
+});
+
+test.describe("light view", () => {
+  test.use({ classic: false });
+  test("plays, favours and finds stations, and nothing in it moves", async ({ page }) => {
+    await page.getByRole("button", { name: "Widok lekki" }).click();
+    const cloud = (name: string) => page.getByRole("main").getByRole("button", { name, exact: true });
+    await cloud("TOK FM").click();
+    await expect(page.getByRole("contentinfo")).toContainText("TOK FMNa żywo");
+    await expect(cloud("TOK FM")).toHaveAttribute("aria-current", "true");
+    await page.getByRole("button", { name: "Ulubiona: Radio 357" }).click();
+    await expect(page.getByRole("main").getByRole("listitem").first()).toContainText("Radio 357");
+    await directory(page, ["Trójka"]);
+    await page.getByLabel("Szukaj stacji").fill("trojka");
+    await expect(cloud("Trójka")).toBeVisible();
+    await page.getByLabel("Szukaj stacji").fill("");
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity).length)).toBe(0);
+    if (test.info().project.name !== "iPhone 14") {
+      await page.getByRole("slider", { name: "Głośność" }).fill("0.3");
+      expect(await page.evaluate(() => (window as any).__audio.volume)).toBeCloseTo(0.3);
+    }
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Widok klasyczny" })).toBeVisible();
   });
 });
