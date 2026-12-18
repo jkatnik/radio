@@ -324,3 +324,66 @@ body:has(#sky-search[open]) .bike-corner {
 .player [popover]::backdrop {
   background: linear-gradient(rgb(170 217 252 / 0.97), rgb(232 244 255 / 0.97));
 }
+
+/* The classic view: the forecast is a card of the dashboard, a chart and no landscape. Tokens only. */
+.classic .player .bike-corner [popover] {
+  width: calc(100% - 24px);
+  padding: 16px 12px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 400;
+
+  &::backdrop {
+    background: rgb(17 24 39 / 0.35);
+  }
+  & p {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  & .days button {
+    min-height: 44px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+    font-weight: 500;
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+  }
+  /* No road, no vehicles. */
+  & :is(.lane, .dashes, .chart svg) {
+    display: none;
+  }
+  & .hills {
+    fill: var(--color-accent-soft);
+    opacity: 1;
+  }
+  & .ridge {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+  & .ride {
+    fill: var(--color-ink);
+    opacity: 0.06;
+  }
+  & :is(.wet, .row) {
+    fill: var(--color-ink-muted);
+  }
+  & .fall {
+    fill: var(--color-accent);
+    opacity: 0.45;
+  }
+  & .level-2 {
+    opacity: 0.7;
+  }
+  & .level-3 {
+    opacity: 1;
+  }
+}
