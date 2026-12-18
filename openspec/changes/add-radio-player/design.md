@@ -37,7 +37,8 @@ Jeden element audio na całą aplikację. Bez `crossorigin`, bo nie analizujemy 
 
 - Zatrzymanie: `pause()`, usunięcie `src`, `load()`. To zrywa połączenie. Włączenie zawsze ustawia `src` od nowa, więc dźwięk jest na żywo.
 - `error`, `ended` oraz `waiting`/`stalled` bez postępu `currentTime` przez 10 s oznaczają zerwanie. Próby po 1, 2, 5, 10 i 15 s, potem `error`. Zdarzenie `online` zaczyna próby od nowa, jeśli użytkownik nie zatrzymał stacji.
-- `pause`, którego nie wywołał moduł, oznacza przerwanie przez system i kasuje zamiar grania.
+- Pauza ze sterowania multimediami zostawia `src` we wstrzymanym elemencie, bo bez źródła system usuwa kartę odtwarzacza. Wstrzymany strumień może się dalej pobierać (Chrome na komputerze: ok. 1 MB na minutę przy 128 kb/s, zmierzone), więc po 15 minutach pauzy aplikacja go zrywa i karta znika. Wznowienie ustawia `src` od nowa, więc dźwięk jest na żywo.
+- `pause`, którego nie wywołał moduł, oznacza przerwanie przez system: kasuje zamiar grania i działa jak ta pauza.
 - `NotAllowedError` z `play()` daje stan `stopped`, bez prób.
 - Każde włączenie ma numer. Zdarzenia i timery starszych prób są pomijane.
 

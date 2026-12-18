@@ -35,8 +35,8 @@
 ## 6. Wdrożenie
 
 - [x] 6.1 Dodać workflow GitHub Actions (typecheck, testy, build, deploy, sprawdzenie strony) i hook `pre-push` z Playwright; niezależne testy uruchamiane równolegle
-- [ ] 6.2 Za zgodą użytkownika utworzyć repozytorium GitHub i ustawić sekrety; `gh secret list` pokazuje oba
-- [ ] 6.3 Wypchnąć `main`; workflow jest zielony, a `https://radio.katnik.pl` odpowiada kodem 200
+- [x] 6.2 Za zgodą użytkownika utworzyć repozytorium GitHub i ustawić sekrety; `gh secret list` pokazuje oba
+- [x] 6.3 Wypchnąć `main`; workflow jest zielony, a `https://radio.katnik.pl` odpowiada kodem 200
 
 ## 7. Sprawdzenie całości
 

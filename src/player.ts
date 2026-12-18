@@ -5,6 +5,8 @@ export type PlayerState = { status: Status; station: Station | null };
 
 export const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 15_000];
 export const STALL_MS = 10_000;
+/** A paused stream may keep downloading (desktop Chrome: about 1 MB a minute), so it is dropped after this time. */
+export const PAUSE_LIMIT_MS = 15 * 60_000;
 /** Seconds of sound after which a connection counts as good and the retries start over. */
 const STABLE_S = 10;
 
@@ -16,6 +18,7 @@ export function createPlayer(audio: HTMLAudioElement, initial: Station | null = 
   let connection = 0;
   let stallTimer: ReturnType<typeof setTimeout> | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  let pauseTimer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
 
   function set(status: Status, station = state.station) {
@@ -27,6 +30,7 @@ export function createPlayer(audio: HTMLAudioElement, initial: Station | null = 
   function clearTimers() {
     clearTimeout(stallTimer);
     clearTimeout(retryTimer);
+    clearTimeout(pauseTimer);
     retryTimer = undefined;
   }
 
@@ -82,6 +86,16 @@ export function createPlayer(audio: HTMLAudioElement, initial: Station | null = 
     set("stopped");
   }
 
+  /** Like stop(), but keeps the paused source: without one the system removes its media controls, and "play" with them. */
+  function pause() {
+    wanted = false;
+    connection++;
+    clearTimers();
+    audio.pause();
+    pauseTimer = setTimeout(stop, PAUSE_LIMIT_MS);
+    set("stopped");
+  }
+
   audio.addEventListener("error", reconnect);
   audio.addEventListener("ended", reconnect);
   audio.addEventListener("timeupdate", () => {
@@ -91,8 +105,8 @@ export function createPlayer(audio: HTMLAudioElement, initial: Station | null = 
     set("playing");
   });
   audio.addEventListener("pause", () => {
-    // Not ours (stop() clears `wanted`; a new play() or a retry is already under way): a phone call, unplugged headphones…
-    if (wanted && audio.paused && !audio.ended && retryTimer === undefined && state.status !== "error") stop();
+    // Not ours (stop() and pause() clear `wanted`; a new play() or a retry is already under way): a phone call, unplugged headphones…
+    if (wanted && audio.paused && !audio.ended && retryTimer === undefined && state.status !== "error") pause();
   });
   addEventListener("online", () => {
     if (wanted && (state.status === "error" || retryTimer !== undefined)) play();
@@ -100,6 +114,7 @@ export function createPlayer(audio: HTMLAudioElement, initial: Station | null = 
 
   return {
     play,
+    pause,
     stop,
     getState: () => state,
     subscribe(listener: () => void) {
@@ -116,7 +131,7 @@ export function connectMediaSession(player: Player): void {
   if (!("mediaSession" in navigator)) return;
   const session = navigator.mediaSession;
   session.setActionHandler("play", () => player.play());
-  session.setActionHandler("pause", () => player.stop());
+  session.setActionHandler("pause", () => player.pause());
   session.setActionHandler("stop", () => player.stop());
   const update = () => {
     const { status, station } = player.getState();

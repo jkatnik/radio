@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { canSetVolume, connectMediaSession, createPlayer, RETRY_DELAYS_MS, STALL_MS } from "./player";
+import { canSetVolume, connectMediaSession, createPlayer, PAUSE_LIMIT_MS, RETRY_DELAYS_MS, STALL_MS } from "./player";
 
 const A = { id: "a", name: "Stacja A", url: "https://a.example/live" };
 const B = { id: "b", name: "Stacja B", url: "https://b.example/live" };
@@ -148,7 +148,27 @@ test("an interruption by the system stops without reconnecting", async () => {
   audio.pause();
   await vi.advanceTimersByTimeAsync(60_000);
   expect(status()).toBe("stopped");
+  expect(audio.src).toBe(A.url);
   expect(audio.plays).toHaveLength(1);
+});
+
+test("a long pause drops the stream, a resumed one does not", async () => {
+  player.play(A);
+  audio.progress(1);
+  player.pause();
+  player.play();
+  audio.progress(1);
+  for (let ms = 0; ms < PAUSE_LIMIT_MS; ms += 5_000) {
+    await vi.advanceTimersByTimeAsync(5_000);
+    audio.progress(audio.currentTime + 5);
+  }
+  expect(status()).toBe("playing");
+  player.pause();
+  await vi.advanceTimersByTimeAsync(PAUSE_LIMIT_MS - 1);
+  expect(audio.src).toBe(A.url);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(audio.src).toBe("");
+  expect(status()).toBe("stopped");
 });
 
 test("blocked playback stops without retries", async () => {
@@ -172,8 +192,13 @@ test("media session shows the station and controls the player", () => {
   handlers.pause!();
   expect(status()).toBe("stopped");
   expect(session.playbackState).toBe("paused");
+  // A paused source stays, or the system would drop its controls; "play" connects again, so the sound is live.
+  expect([audio.paused, audio.src]).toEqual([true, A.url]);
   handlers.play!();
   expect(status()).toBe("connecting");
+  expect(audio.plays).toEqual([A.url, A.url]);
+  handlers.stop!();
+  expect(audio.src).toBe("");
 });
 
 test("volume control is offered only where it works", () => {

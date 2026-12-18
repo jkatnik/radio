@@ -54,6 +54,14 @@ Na urządzeniach, które to umożliwiają, aplikacja SHALL udostępniać nazwę 
 - **WHEN** stacja gra, a użytkownik blokuje ekran
 - **THEN** dźwięk gra dalej, a ekran blokady pokazuje nazwę stacji i przycisk zatrzymania
 
+#### Scenario: Pauza i wznowienie ze sterowania multimediami
+- **WHEN** użytkownik naciska pauzę w sterowaniu multimediami systemu
+- **THEN** dźwięk milknie, sterowanie pozostaje widoczne, a przycisk odtwarzania włącza stację na żywo
+
+#### Scenario: Długa pauza
+- **WHEN** pauza trwa 15 minut
+- **THEN** aplikacja przestaje pobierać strumień, a sterowanie multimediami może zniknąć
+
 #### Scenario: Przerwanie przez system
 - **WHEN** system zatrzymuje dźwięk, np. z powodu połączenia telefonicznego
 - **THEN** pasek pokazuje stan zatrzymania, a aplikacja nie ponawia połączenia sama
