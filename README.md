@@ -1,6 +1,6 @@
 # Radio
 
-Proste radio internetowe (PWA): lista stacji, wyszukiwarka w katalogu [Radio Browser](https://www.radio-browser.info), ulubione w `localStorage`. Bez konta i bez backendu. Docelowy adres: `https://radio.katnik.pl`.
+Proste radio internetowe (PWA): stacje jako chmurki nad animowanym miasteczkiem albo zwykła lista, wyszukiwarka w katalogu [Radio Browser](https://www.radio-browser.info), ulubione w `localStorage`. Bez konta i bez backendu. Docelowy adres: `https://radio.katnik.pl`.
 
 ## Uruchomienie
 
@@ -25,6 +25,10 @@ npm run check:streams   # prawdziwe adresy stacji, wymaga sieci
 ## Zmiana stacji
 
 Wbudowane stacje są w `src/stations.ts`. Adres musi być po HTTPS. `id` zostaje bez zmian: po nim ulubione dostają poprawiony adres. Po zmianie uruchom `npm run check:streams`.
+
+## Widok animowany
+
+Silnik jest w `src/sky.js` (jeden canvas), reszta w `src/Sky.tsx`. Do oglądania można wymusić porę dnia albo efekt końcówką adresu: `#noc`, `#dzien`, `#deszcz`, `#snieg`, `#grad`, `#tecza`, `#pioruny`, `#pegazy`, `#kaczki`, `#ufo`. Krój pisma Anybody ma licencję OFL (`src/fonts/OFL.txt`).
 
 ## Wdrożenie
 

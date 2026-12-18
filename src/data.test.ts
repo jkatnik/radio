@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { parseStations, searchDirectory } from "./directory";
 import { BUILTIN, initials, isHttps, matches } from "./stations";
+import { caption } from "./sky.js";
 import { load, save } from "./storage";
 
 afterEach(() => {
@@ -9,10 +10,10 @@ afterEach(() => {
 });
 
 const stored = (value: string) => vi.stubGlobal("localStorage", { getItem: () => value });
-const DEFAULTS = { favourites: [], last: null, volume: 1 };
+const DEFAULTS = { favourites: [], last: null, volume: 1, view: "sky" as const };
 
 test("built-in stations have unique ids and HTTPS addresses", () => {
-  expect(new Set(BUILTIN.map(({ id }) => id)).size).toBe(7);
+  expect(new Set(BUILTIN.map(({ id }) => id)).size).toBe(13);
   expect(BUILTIN.every(({ url }) => isHttps(url))).toBe(true);
 });
 
@@ -25,6 +26,11 @@ test("matching ignores case and Polish characters", () => {
 
 test("initials", () => {
   expect(["TOK FM", "Radio Nowy Świat", "Radio 357", "Radio", "***"].map(initials)).toEqual(["TOK", "NŚ", "357", "RAD", ""]);
+});
+
+test("cloud captions: without Radio, in two even lines when long", () => {
+  expect(["Radio 357", "Radio Kiss Kiss Italia", "Radio", "Trójka"].map(caption)).toEqual([["357"], ["Kiss Kiss", "Italia"], ["Radio"], ["Trójka"]]);
+  expect(caption("Bardzo długa nazwa stacji z katalogu").join(" ")).toHaveLength(26);
 });
 
 test("storage: damaged, foreign or blocked data gives defaults", () => {
@@ -42,8 +48,8 @@ test("storage: damaged, foreign or blocked data gives defaults", () => {
 
 test("storage: a built-in station takes its address from the code, others from storage", () => {
   const own = { id: "rb:1", name: "Moja", url: "https://moja.pl/live" };
-  stored(JSON.stringify({ favourites: [{ id: "tok-fm", name: "TOK FM", url: "https://old.example/" }, own, own], last: own, volume: 0.4 }));
-  expect(load()).toEqual({ favourites: [BUILTIN[0], own], last: own, volume: 0.4 });
+  stored(JSON.stringify({ favourites: [{ id: "tok-fm", name: "TOK FM", url: "https://old.example/" }, own, own], last: own, volume: 0.4, view: "classic" }));
+  expect(load()).toEqual({ favourites: [BUILTIN[0], own], last: own, volume: 0.4, view: "classic" });
 });
 
 const entry = { stationuuid: "1", name: " Trójka ", url_resolved: "https://t.pl/a", favicon: "http://t.pl/i.png", codec: "MP3", hls: 0 };

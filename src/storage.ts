@@ -1,6 +1,6 @@
 import { BUILTIN, isHttps, type Station } from "./stations";
 
-export type Saved = { favourites: Station[]; last: Station | null; volume: number };
+export type Saved = { favourites: Station[]; last: Station | null; volume: number; view: "sky" | "classic" };
 
 const KEY = "radio";
 
@@ -28,6 +28,7 @@ export function load(): Saved {
     favourites: favourites.filter((station, i) => favourites.findIndex((other) => other.id === station.id) === i),
     last: readStation(data.last),
     volume,
+    view: data.view === "classic" ? "classic" : "sky",
   };
 }
 

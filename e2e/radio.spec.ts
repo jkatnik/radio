@@ -24,9 +24,10 @@ const found = (name: string) => ({ stationuuid: name, name, url_resolved: `https
 const directory = (page: Page, names: string[]) => page.route(DIRECTORY, (route) => route.fulfill({ json: names.map(found) }));
 
 // The player uses its real <audio>; only the address is swapped for local sound (or a dead one for `broken`).
-const test = base.extend<{ broken: boolean }>({
+const test = base.extend<{ broken: boolean; classic: boolean }>({
   broken: [false, { option: true }],
-  page: async ({ page, broken }, use) => {
+  classic: [true, { option: true }],
+  page: async ({ page, broken, classic }, use) => {
     await page.route((url) => url.protocol === "https:", (route) => route.abort());
     await page.addInitScript(
       ([wav, dead]) => {
@@ -45,6 +46,7 @@ const test = base.extend<{ broken: boolean }>({
       [silence, broken] as const,
     );
     await page.goto("/");
+    if (classic) await page.getByRole("button", { name: "Widok klasyczny" }).click();
     await use(page);
   },
 });
@@ -54,7 +56,7 @@ const station = (page: Page, name: string) => page.getByRole("main").getByRole("
 const section = (page: Page, title: string) => page.locator("section").filter({ has: page.getByRole("heading", { name: title }) });
 
 test("plays, changes and stops a station; remembers the last one without starting it", async ({ page }) => {
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(7);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(13);
   await expect(player(page)).toContainText("Wybierz stację");
   await station(page, "TOK FM").click();
   await expect(player(page)).toContainText("TOK FMNa żywo");
@@ -77,12 +79,12 @@ test("works from the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(player(page).getByRole("status")).toContainText("Na żywo");
   await page.keyboard.press("Tab");
-  const star = page.getByRole("button", { name: "Ulubiona: TOK FM" });
-  if (test.info().project.name === "Pixel 7") await expect(star).toBeFocused(); // Safari skips buttons on Tab by default
-  await star.focus();
+  const heart = page.getByRole("button", { name: "Ulubiona: TOK FM" });
+  if (test.info().project.name === "Pixel 7") await expect(heart).toBeFocused(); // Safari skips buttons on Tab by default
+  await heart.focus();
   await page.keyboard.press("Enter");
   await expect(section(page, "Ulubione")).toContainText("TOK FM");
-  await expect(star).toBeFocused();
+  await expect(heart).toBeFocused();
 });
 
 test.describe("dead stream", () => {
@@ -197,6 +199,83 @@ test("no install offer inside the installed app", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
   await page.reload();
   await page.evaluate(() => window.dispatchEvent(Object.assign(new Event("beforeinstallprompt"), { prompt: async () => {} })));
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(7);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(13);
   await expect(page.getByRole("complementary")).toHaveCount(0);
+});
+
+test.describe("animated view", () => {
+  test.use({ classic: false });
+  const cloud = (page: Page, name: string, action = "Włącz") => page.getByRole("group", { name: "Stacje" }).getByRole("button", { name: new RegExp(`^${action}: ${name}`) });
+  const status = (page: Page) => page.getByRole("status").first();
+  const search = (page: Page) => page.getByRole("button", { name: "Szukaj stacji" });
+  const panel = (page: Page) => page.getByRole("dialog", { name: "Lista stacji" });
+
+  test("a tap on a cloud plays it, changes the station and stops it", async ({ page }) => {
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    await cloud(page, "TOK FM").click();
+    await expect(status(page)).toHaveText("TOK FM: Na żywo");
+    await cloud(page, "Radio 357").click();
+    await expect(status(page)).toHaveText("Radio 357: Na żywo");
+    await cloud(page, "Radio 357", "Zatrzymaj").click();
+    await expect(status(page)).toHaveText("Radio 357: Zatrzymane");
+    await page.getByRole("button", { name: "Ulubiona: Radio 357" }).first().click();
+    await expect(cloud(page, "Radio 357, ulubiona")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("search: finds a station in the directory, plays it as a cloud; Escape closes", async ({ page }) => {
+    await directory(page, ["<img src=x onerror=window.__xss=1>"]);
+    await search(page).click();
+    const input = panel(page).getByRole("searchbox");
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toBeHidden();
+    await search(page).click();
+    await input.fill("img");
+    await expect(panel(page).getByRole("heading", { name: "Z katalogu" })).toBeVisible();
+    await panel(page).getByRole("button", { name: /^<img/ }).click();
+    await expect(panel(page)).toBeHidden();
+    await expect(status(page)).toContainText("Na żywo");
+    await expect(cloud(page, "<img", "Zatrzymaj")).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__xss)).toBeUndefined();
+  });
+
+  test("the chosen view is remembered and the music plays through the switch", async ({ page }) => {
+    await cloud(page, "TOK FM").click();
+    await expect(status(page)).toHaveText("TOK FM: Na żywo");
+    await page.getByRole("button", { name: "Widok klasyczny" }).click();
+    await expect(player(page)).toContainText("TOK FMNa żywo");
+    expect(await page.evaluate(() => (window as any).__requested.length)).toBe(1);
+    await page.reload();
+    await expect(player(page)).toContainText("TOK FMZatrzymane");
+    await page.getByRole("button", { name: "Widok animowany" }).click();
+    await page.reload();
+    await expect(cloud(page, "TOK FM")).toBeVisible();
+  });
+
+  test("the sun sets the volume; on iPhone it does not", async ({ page }) => {
+    const slider = page.getByRole("slider", { name: "Głośność" });
+    if (test.info().project.name === "iPhone 14") return expect(slider).toHaveCount(0);
+    await expect(slider).toHaveValue("1");
+    const sun = (await page.locator("[data-part=note]").boundingBox())!;
+    const y = sun.y + sun.height / 2;
+    await page.mouse.move(sun.x + sun.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(sun.x - 60, y, { steps: 5 });
+    await page.mouse.up();
+    const volume = Number(await slider.inputValue());
+    expect(volume).toBeGreaterThan(0.2);
+    expect(volume).toBeLessThan(0.9);
+    await page.locator("[data-part=note]").click();
+    await expect(slider).toHaveValue("0");
+    await page.reload();
+    await expect(slider).toHaveValue("0");
+  });
+
+  test("works with less motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await cloud(page, "TOK FM").click();
+    await expect(status(page)).toHaveText("TOK FM: Na żywo");
+  });
 });

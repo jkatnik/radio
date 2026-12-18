@@ -2,7 +2,9 @@ import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react
 import { flushSync } from "react-dom";
 import { searchDirectory } from "./directory";
 import { canPrompt, dismiss, dismissedRecently, isInstalled, isIos, onInstallChange, prompt } from "./install";
+import { HEART } from "./heart";
 import { canSetVolume, connectMediaSession, createPlayer, type PlayerState } from "./player";
+import { Sky } from "./Sky";
 import { BUILTIN, initials, matches, type Station } from "./stations";
 import { load, save } from "./storage";
 
@@ -51,11 +53,12 @@ export function App() {
   const state = useSyncExternalStore(player.subscribe, player.getState);
   const [favourites, setFavourites] = useState(saved.favourites);
   const [volume, setVolume] = useState(saved.volume);
+  const [view, setView] = useState(saved.view);
   const [text, setText] = useState("");
   const query = text.trim();
   const directory = useDirectory(query);
 
-  useEffect(() => save({ favourites, last: state.station, volume }), [favourites, state.station, volume]);
+  useEffect(() => save({ favourites, last: state.station, volume, view }), [favourites, state.station, volume, view]);
 
   const isFavourite = (station: Station) => favourites.some(({ id }) => id === station.id);
   const known = [...favourites, ...BUILTIN.filter((station) => !isFavourite(station))];
@@ -68,9 +71,51 @@ export function App() {
   const searching = query.length >= 2 && !directory;
 
   function toggleFavourite(station: Station) {
-    // The row moves to another section: keep the keyboard focus on its star.
+    // The row moves to another section: keep the keyboard focus on its heart.
     flushSync(() => setFavourites(isFavourite(station) ? favourites.filter(({ id }) => id !== station.id) : [...favourites, station]));
-    document.getElementById(`star-${station.id}`)?.focus({ preventScroll: true });
+    document.getElementById(`heart-${station.id}`)?.focus({ preventScroll: true });
+  }
+
+  function changeVolume(value: number) {
+    audio.volume = value;
+    setVolume(value);
+  }
+
+  function show(next: typeof view) {
+    setText("");
+    setView(next);
+  }
+
+  const notice = directory?.failed
+    ? "Katalog stacji jest chwilowo niedostępny"
+    : searching
+      ? "Szukam w katalogu…"
+      : query && sections.length === 0
+        ? "Nie znaleziono stacji"
+        : null;
+
+  if (view === "sky") {
+    return (
+      <Sky
+        state={state}
+        statusText={STATUS_TEXT[state.status]}
+        stations={known}
+        favourites={favourites}
+        volume={volume}
+        volumeWorks={volumeWorks}
+        onVolume={changeVolume}
+        onPlay={player.play}
+        onStop={player.stop}
+        onToggleFavourite={toggleFavourite}
+        onClassic={() => show("classic")}
+        text={text}
+        onText={setText}
+        sections={sections}
+        notice={notice}
+      >
+        <InstallOffer />
+      </Sky>
+    );
   }
 
   return (
@@ -81,6 +126,16 @@ export function App() {
             <img src="/icon.svg" alt="" width="28" height="28" />
             Radio
           </h1>
+          <button
+            type="button"
+            onClick={() => show("sky")}
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3.5 font-medium hover:bg-surface-hover sm:order-1"
+          >
+            <Icon className="size-5 text-accent">
+              <path d="M7 18.5h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.5 4.5 0 0 0 7 18.5z" />
+            </Icon>
+            Widok animowany
+          </button>
           <label htmlFor="search" className="sr-only">
             Szukaj stacji
           </label>
@@ -92,20 +147,14 @@ export function App() {
             placeholder="Szukaj stacji"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            className="min-h-11 w-full rounded-lg border border-line bg-surface-raised px-3 text-base placeholder:text-ink-muted sm:w-72 sm:text-sm"
+            className="min-h-11 w-full rounded-lg border border-line bg-surface-raised px-3 text-base placeholder:text-ink-muted sm:ml-auto sm:w-72 sm:text-sm"
           />
         </div>
       </header>
 
       <main className="mx-auto flex max-w-[68rem] flex-col gap-4 px-4 pt-5 pb-44 sm:px-8 sm:pt-7">
         <p role="status" className="text-ink-muted empty:hidden">
-          {directory?.failed
-            ? "Katalog stacji jest chwilowo niedostępny"
-            : searching
-              ? "Szukam w katalogu…"
-              : query && sections.length === 0
-                ? "Nie znaleziono stacji"
-                : null}
+          {notice}
         </p>
 
         <div className={`grid items-start gap-4 sm:gap-6 ${sections.length > 1 ? "lg:grid-cols-2" : ""}`}>
@@ -124,14 +173,7 @@ export function App() {
         <InstallOffer />
       </main>
 
-      <PlayerBar
-        state={state}
-        volume={volume}
-        onVolume={(value) => {
-          audio.volume = value;
-          setVolume(value);
-        }}
-      />
+      <PlayerBar state={state} volume={volume} onVolume={changeVolume} />
     </>
   );
 }
@@ -160,14 +202,14 @@ function Row({ station, state, favourite, onToggle }: { station: Station; state:
       </button>
       <button
         type="button"
-        id={`star-${station.id}`}
+        id={`heart-${station.id}`}
         aria-pressed={favourite}
         aria-label={`Ulubiona: ${station.name}`}
         onClick={onToggle}
         className={`grid size-11 shrink-0 place-items-center rounded-lg -outline-offset-2 hover:bg-accent-soft hover:text-accent ${favourite ? "text-accent" : "text-ink-muted"}`}
       >
         <Icon className="size-5" fill={favourite ? "currentColor" : "none"}>
-          <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
+          <path d={HEART} />
         </Icon>
       </button>
     </li>

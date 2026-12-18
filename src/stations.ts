@@ -9,6 +9,12 @@ export const BUILTIN: readonly Station[] = [
   { id: "radio-zet", name: "Radio ZET", url: "https://zt.cdn.eurozet.pl/zet-old.mp3" },
   { id: "eska", name: "Radio Eska", url: "https://waw.ic.smcdn.pl/2380-1.mp3" },
   { id: "antyradio", name: "Antyradio", url: "https://an.cdn.eurozet.pl/ant-web.mp3" },
+  { id: "kiss-kiss-italia", name: "Radio Kiss Kiss Italia", url: "https://kisskiss.fluidstream.eu/KKItalia.mp3" },
+  { id: "kiss-kiss-napoli", name: "Radio Kiss Kiss Napoli", url: "https://kisskiss.fluidstream.eu/KKNapoli.mp3" },
+  { id: "rai-1", name: "Rai Radio 1", url: "https://icestreaming.rai.it/1.mp3" },
+  { id: "rai-2", name: "Rai Radio 2", url: "https://icestreaming.rai.it/2.mp3" },
+  { id: "rai-3", name: "Rai Radio 3", url: "https://icestreaming.rai.it/3.mp3" },
+  { id: "rai-4", name: "Rai Radio 4", url: "https://icestreaming.rai.it/4.mp3" },
 ];
 
 export const isHttps = (value: unknown): value is string => typeof value === "string" && URL.canParse(value) && new URL(value).protocol === "https:";
