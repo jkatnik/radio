@@ -1,0 +1,16 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+import { captureInstallPrompt } from "./install";
+import "./styles.css";
+
+// Before React renders: Chrome may fire beforeinstallprompt right after load.
+captureInstallPrompt();
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+
+if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js");

@@ -1,0 +1,46 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Never run two production deploys at once; a newer push waits for the running one.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Independent checks side by side; browser tests run locally in the pre-push hook.
+      - name: Typecheck, unit tests, build
+        run: |
+          npm run typecheck & a=$!
+          npm test & b=$!
+          npm run build & c=$!
+          failed=0
+          for pid in $a $b $c; do wait $pid || failed=1; done
+          exit $failed
+
+      - run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # A new Custom Domain needs a moment for its certificate.
+      - name: Check production
+        run: curl -sf -o /dev/null --retry 30 --retry-delay 10 --retry-all-errors https://radio.katnik.pl/

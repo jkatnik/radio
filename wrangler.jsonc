@@ -1,0 +1,9 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "radio-katnik",
+	"compatibility_date": "2026-11-01",
+	// Custom Domain: Cloudflare creates the DNS record and certificate on deploy.
+	"routes": [{ "pattern": "radio.katnik.pl", "custom_domain": true }],
+	// Static files only, no Worker code.
+	"assets": { "directory": "./dist" }
+}
