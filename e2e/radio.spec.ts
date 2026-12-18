@@ -354,7 +354,7 @@ test.describe("bike weather", () => {
       }),
     );
   };
-  const van = (page: Page) => page.getByRole("button", { name: /^Bus: .*Prognoza/ });
+  const van = (page: Page) => page.getByRole("button", { name: /^(Bus: .*Prognoza|Pogoda na auto$)/ });
   const strip = (page: Page) => page.getByRole("dialog", { name: "Prognoza" });
 
   test("a vehicle opens and closes the forecast, in every view", async ({ page }) => {
@@ -375,6 +375,7 @@ test.describe("bike weather", () => {
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(strip(page)).toBeHidden();
       await page.getByRole("button", { name: next }).click();
+      if (next === "Widok klasyczny") await expect(van(page)).toHaveText("Pogoda na auto");
     }
   });
 

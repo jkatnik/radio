@@ -56,7 +56,7 @@ Ocena na dziś SHALL być widoczna w każdym widoku o każdej porze i każdego d
 
 #### Scenario: Widok klasyczny
 - **WHEN** użytkownik przełącza na widok klasyczny
-- **THEN** pojazd stoi nieruchomo nad odtwarzaczem
+- **THEN** zamiast rysunku jest przycisk „Pogoda na moto” albo „Pogoda na auto”
 
 ### Requirement: Tarcza i ruch
 W widoku animowanym pojazd SHALL stać na okrągłej tarczy w prawym dolnym rogu i jechać przez minutę. Prognoza SHALL pojawiać się z animacją na środku ekranu, bez ramki, a w widoku animowanym chmurki MUST w tym czasie ustąpić ze środka. W widoku lekkim pojazd SHALL stać na tarczy w prawym dolnym rogu nad odtwarzaczem i MUST być nieruchomy, a przy ustawieniu systemu „mniej ruchu” nic nie może się animować.

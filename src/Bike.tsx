@@ -37,7 +37,7 @@ export function useForecast(): Forecast | null {
 }
 
 /** A red motorcycle when the weather allows it, a silver van when not. A tap opens the forecast. */
-export function Bike({ forecast, onOpen }: { forecast: Forecast | null; onOpen?: (open: boolean) => void }) {
+export function Bike({ forecast, onOpen, words }: { forecast: Forecast | null; onOpen?: (open: boolean) => void; /** A button with words instead of the drawing. */ words?: boolean }) {
   const [next, setNext] = useState(false);
   if (!forecast) return null;
   const today = reasons(forecast.today);
@@ -46,9 +46,15 @@ export function Bike({ forecast, onOpen }: { forecast: Forecast | null; onOpen?:
   const why = reasons(hours);
   return (
     <div className="bike">
-      <button type="button" popoverTarget="bike-forecast" aria-label={`${label}. Prognoza`}>
-        {today.length ? <Van /> : <Motorcycle />}
-        <span className="road" aria-hidden="true" />
+      <button type="button" popoverTarget="bike-forecast" aria-label={words ? undefined : `${label}. Prognoza`}>
+        {words ? (
+          `Pogoda na ${today.length ? "auto" : "moto"}`
+        ) : (
+          <>
+            {today.length ? <Van /> : <Motorcycle />}
+            <span className="road" aria-hidden="true" />
+          </>
+        )}
       </button>
       <div id="bike-forecast" popover="auto" role="dialog" aria-label="Prognoza" onToggle={(event) => onOpen?.(event.newState === "open")}>
         {forecast.tomorrow && (

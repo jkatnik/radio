@@ -204,7 +204,7 @@ export function App() {
 
         <PlayerBar state={state} volume={volume} onVolume={changeVolume}>
           <div className="bike-corner">
-            <Bike forecast={forecast} />
+            <Bike forecast={forecast} words={view === "classic"} />
           </div>
         </PlayerBar>
       </div>

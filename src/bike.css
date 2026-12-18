@@ -306,6 +306,20 @@ body:has(#sky-search[open]) .bike-corner {
     translate: -30px -18px;
   }
 }
+/* The classic view: a plain button of the dashboard, no drawing. */
+.classic .player .bike-corner .bike > button {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+
 /* The light and classic views have nothing that moves out of the way: the haze is the sky itself, and covers the stations. */
 .player [popover]::backdrop {
   background: linear-gradient(rgb(170 217 252 / 0.97), rgb(232 244 255 / 0.97));
