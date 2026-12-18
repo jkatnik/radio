@@ -1215,6 +1215,21 @@ export function createSky(root, { ios, onTap, onFavourite, onVolume }) {
           for (const front of [HALO, NAVY]) letters("Beee!", Math.max(34, h.cx + c * 0.2), h.cy - c * 0.34 - cry * 0.012, 16, { front, alpha: al });
         }
       }
+      /* On the air: notes rise from the playing cloud. With less motion they hang there. */
+      if (i === cur && mode === "playing" && !searching)
+        for (let n = 0; n < 3; n++) {
+          const up = still ? 0.3 + n * 0.12 : (s * 0.35 + n / 3) % 1;
+          g.globalAlpha = still ? 1 : Math.min(1, up * 4, (1 - up) * 2.5);
+          pose(h.cx + c * ((n - 1) * 0.3 + Math.sin(up * 6 + n) * 0.04), h.cy - c * (0.3 + up * 0.45), c * 0.17, (n - 1) * 0.2, () => {
+            g.lineJoin = "round";
+            g.lineWidth = 0.16;
+            g.strokeStyle = NAVY;
+            g.stroke(NOTE);
+            g.fillStyle = "#fff";
+            g.fill(NOTE);
+          });
+          g.globalAlpha = 1;
+        }
       /* Favourites wear a solid heart, the middle cloud at least an empty one. */
       if (i === cur || favs.has(i)) {
         const on = favs.has(i);

@@ -136,8 +136,12 @@
       outline-offset: -5px;
     }
   }
-  & :is(.tile, .bars) {
+  & .tile {
     display: none;
+  }
+  /* On the air: the bars stand still here. */
+  & .bars span {
+    animation: none;
   }
 
   /* The player stands on the grass, the hills rise above it. */
@@ -166,11 +170,11 @@
     & [role="status"] p:first-child {
       font: 800 22px/1.1 Anybody, Inter, sans-serif;
     }
-    & button {
+    & > div:not(.bike-corner) button {
       border-color: var(--navy);
       box-shadow: none;
     }
-    & button[aria-label] {
+    & > div:not(.bike-corner) button[aria-label] {
       order: -1;
       width: 56px;
       height: 56px;

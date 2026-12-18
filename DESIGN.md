@@ -2,11 +2,15 @@
 
 Aplikacja ma trzy widoki o wspólnej logice: animowany (domyślny), lekki i klasyczny. Przełącza je w kółko jeden okrągły przycisk w prawym górnym rogu, zawsze w tym samym miejscu, z ikoną następnego widoku.
 
+# Pojazd o poranku
+
+Rano widać czerwony motocykl albo srebrny bus, bez podpisu (decyzja użytkownika 2026-12-18). W widoku animowanym jedzie na okrągłej tarczy w prawym dolnym rogu (koła, droga, obłoczki spalin) i po minucie staje; w lekkim stoi nieruchomo na mniejszej tarczy w prawym dolnym rogu, nad odtwarzaczem. Dotknięcie wysuwa od dołu chmurę z prognozą (bez ramki), przełącznik „Dziś / Jutro”. Dzień to krajobraz: ikony pogody na niebie, temperatura jako wzgórza, pod nimi droga z pojazdem w porach przejazdu, niżej krople (1 mżawka, 2 deszcz, 3 ulewa, z mm) i szansa opadów w %. Na wąskim ekranie liczby co druga godzina, krople zawsze. Pasek wysuwa się i chowa. W widoku animowanym ma krój Anybody, a nocą jest granatowy. Przy „mniej ruchu” nic się nie animuje. Style w `src/bike.css`.
+
 # Widok animowany
 
 Krajobraz z lotu ptaka z miasteczkiem 3D na dole (decyzje użytkownika z makiety, 2026-12-18). Style są w `src/sky.css`, wszystkie pod `.sky`.
 
-- Stacje to białe chmurki, każda o innym kształcie. Ulubione są żółte i mają czerwone serduszko. Wybrana jest większa i stoi na środku.
+- Stacje to białe chmurki, każda o innym kształcie. Ulubione są żółte i mają czerwone serduszko. Z grającej chmurki unoszą się nutki. Wybrana jest większa i stoi na środku.
 - Głośność to słońce, nocą księżyc. Porusza się tylko w poziomie, pokazuje procent i przesuwa cienie. Bez osobnego suwaka na ekranie.
 - Napisy są płaskie, krojem Anybody, granatowe z jasną obwódką. Bez podpowiedzi w rodzaju „Dotknij chmurki”.
 - Dotknięcie chmurki daje losowy, zabawny efekt na kilka sekund.
@@ -18,7 +22,7 @@ Krajobraz z lotu ptaka z miasteczkiem 3D na dole (decyzje użytkownika z makiety
 Ten sam układ co klasyczny, ale jako krajobraz (decyzja użytkownika 2026-12-18, na stary tablet). Style są w `src/light.css`, wszystkie pod `.light`.
 
 - Niebo to gradient, wzgórza jeden mały obraz pod odtwarzaczem. Bez canvasa, filtrów, rozmyć i cieni.
-- Stacje to chmurki w siatce, ulubione pierwsze, żółte z czerwonym serduszkiem. Grająca jest niebieska i większa. Napisy krojem Anybody, granatowe.
+- Stacje to chmurki w siatce, ulubione pierwsze, żółte z czerwonym serduszkiem. Grająca jest niebieska, większa i ma nieruchome słupki. Napisy krojem Anybody, granatowe.
 - Głośność to słońce na zwykłym suwaku. Odtwarzacz stoi na trawie.
 - Nic nie rusza się samo, także podczas grania. Ruchem jest tylko krótkie ściśnięcie chmurki po dotknięciu, wyłączone przy `prefers-reduced-motion`.
 - Bez wersji nocnej.

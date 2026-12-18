@@ -1,0 +1,316 @@
+/* The morning vehicle and its forecast (DESIGN.md). Still by itself, as the light view must be. */
+.bike {
+  & > button {
+    display: block;
+    width: 96px;
+    min-height: 48px;
+
+    & svg {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  /* The forecast is a cloud: no frame, the puffs along the top are its edge. */
+  & [popover] {
+    --mist: #fff;
+    box-sizing: border-box;
+    inset: auto 0 var(--sheet-bottom, 0);
+    width: 100%;
+    max-width: 36rem;
+    max-height: calc(100% - var(--sheet-bottom, 0px));
+    margin: 0 auto;
+    padding: 46px 10px calc(14px + env(safe-area-inset-bottom));
+    border: 0;
+    background:
+      radial-gradient(circle closest-side, var(--mist) 98%, transparent) 10px 4px / 96px 96px repeat-x,
+      radial-gradient(circle closest-side, var(--mist) 98%, transparent) 62px 20px / 70px 70px repeat-x,
+      linear-gradient(var(--mist), var(--mist)) 0 50px / 100% 100% no-repeat;
+    color: #0f2a52;
+    text-align: center;
+  }
+  & [popover]::backdrop {
+    background: rgb(15 42 82 / 0.35);
+  }
+  & p {
+    font-weight: 700;
+  }
+  & .bike-legend {
+    font-size: 12px;
+    font-weight: 400;
+
+    & a {
+      text-decoration: underline;
+    }
+  }
+  & .days {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    & button {
+      min-width: 84px;
+      min-height: 44px;
+      border-radius: 22px;
+      background: rgb(63 130 216 / 0.18);
+      font-weight: 700;
+
+      &[aria-pressed="true"] {
+        background: #1b6fe0;
+        color: #fff;
+      }
+    }
+  }
+
+  & .puff,
+  & .road {
+    display: none;
+  }
+
+  & .chart {
+    display: block;
+    width: 100%;
+    margin-block: 6px;
+    /* Plain digits: the display face is too wide for 25 px columns. */
+    font: 600 10px Inter, system-ui, sans-serif;
+    text-anchor: middle;
+  }
+  & text {
+    fill: currentColor;
+  }
+  & .wet {
+    fill: #2a56b0;
+  }
+  & .row {
+    font-size: 9px;
+    text-anchor: start;
+    opacity: 0.7;
+  }
+  & .hills {
+    fill: #8fd27c;
+    opacity: 0.55;
+  }
+  & .ridge {
+    fill: none;
+    stroke: #f2b705;
+    stroke-width: 2.5;
+  }
+  & .lane {
+    fill: #6b7688;
+  }
+  & .dashes {
+    stroke: #fff;
+    stroke-width: 1.5;
+    stroke-dasharray: 8 8;
+  }
+  & .ride {
+    fill: #1b6fe0;
+    opacity: 0.12;
+  }
+  & .drop {
+    fill: #3b6fd8;
+  }
+  & .sun {
+    fill: #f9b200;
+    stroke: #f9b200;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  & .moon {
+    fill: #7d8fc4;
+  }
+  & .cloud {
+    fill: #aab4c0;
+  }
+  & :is(.drops, .flakes) {
+    fill: none;
+    stroke: #3b6fd8;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  & .flakes {
+    stroke-width: 4;
+  }
+}
+@media (width < 40rem) {
+  .bike .odd {
+    display: none;
+  }
+}
+
+/* The graphic views: a round badge in the bottom right corner, a little window onto the road. */
+.bike-corner {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  z-index: 3;
+  color: #0f2a52;
+
+  & .bike > button {
+    position: relative;
+    display: grid;
+    place-content: center;
+    width: 124px;
+    height: 124px;
+    overflow: hidden;
+    border: 5px solid #fff;
+    border-radius: 50%;
+    background: linear-gradient(#6fbdf9, #dcf1ff 62%, #7cc46a 62%);
+    box-shadow: 0 6px 18px rgb(8 18 45 / 0.4);
+
+    & svg {
+      position: relative;
+      z-index: 1;
+      width: 108px;
+      margin-top: 12px;
+    }
+  }
+  & .bike .road {
+    display: block;
+    position: absolute;
+    inset: auto -20px 12px;
+    height: 16px;
+    background: repeating-linear-gradient(90deg, #fff 0 12px, transparent 12px 24px) 0 50% / 100% 3px no-repeat, #6b7688;
+  }
+  & [popover] {
+    font-family: Anybody, Inter, sans-serif;
+    font-weight: 800;
+
+    & p {
+      font-size: 16px;
+    }
+    & .bike-legend {
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 12px;
+    }
+  }
+}
+/* On a narrow screen the sheet ends above the badge: a second tap on it closes the sheet. */
+@media (width < 56rem) {
+  .bike-corner {
+    --sheet-bottom: calc(env(safe-area-inset-bottom) + 146px);
+  }
+}
+body:has(.sky-night) .bike-corner {
+  & .bike > button {
+    border-color: #dfe6ff;
+    background: linear-gradient(#0d1a44, #2a3f7a 62%, #2f5a45 62%);
+  }
+  & [popover] {
+    --mist: #1d2f66;
+    color: #fff;
+
+    & .wet {
+      fill: #9fc1ff;
+    }
+    & .drop {
+      fill: #9fc1ff;
+    }
+    & .hills {
+      fill: #3f7a5a;
+    }
+    & .ride {
+      fill: #fff;
+      opacity: 0.14;
+    }
+  }
+}
+/* The list of stations needs the whole screen. */
+body:has(#sky-search[open]) .bike-corner {
+  display: none;
+}
+/* The light view: the same badge, standing on the player, still and without shadows. */
+.light .bike-corner {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(100% + 8px);
+
+  & .bike > button {
+    width: 96px;
+    height: 96px;
+    box-shadow: none;
+
+    & svg {
+      width: 84px;
+    }
+  }
+  & [popover] {
+    box-shadow: none;
+  }
+}
+@media (width < 56rem) {
+  .light .bike-corner {
+    --sheet-bottom: calc(env(safe-area-inset-bottom) + 250px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The forecast slides up from the bottom and back. It only moves after a tap. */
+  .bike [popover] {
+    translate: 0 calc(100% + 160px);
+    transition: translate 0.35s ease, overlay 0.35s allow-discrete, display 0.35s allow-discrete;
+
+    &::backdrop {
+      background: transparent;
+      transition: background-color 0.35s, overlay 0.35s allow-discrete, display 0.35s allow-discrete;
+    }
+    &:popover-open {
+      translate: 0 0;
+
+      &::backdrop {
+        background: rgb(15 42 82 / 0.35);
+      }
+      @starting-style {
+        translate: 0 calc(100% + 160px);
+
+        &::backdrop {
+          background: transparent;
+        }
+      }
+    }
+  }
+  /* The ride: a minute, then everything stands, as the rest of the picture does. */
+  .bike-corner.driving .bike {
+    & .body {
+      animation: bike-bob 0.5s ease-in-out 120;
+    }
+    & .spokes {
+      animation: bike-spin 0.75s linear 80;
+    }
+    & .road {
+      animation: bike-road 0.4s linear 150;
+    }
+    & .puff {
+      display: inline;
+      opacity: 0;
+      animation: bike-puff 1.2s ease-out 50;
+    }
+  }
+}
+@keyframes bike-bob {
+  50% {
+    translate: 0 4px;
+  }
+}
+@keyframes bike-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes bike-road {
+  to {
+    translate: -24px 0;
+  }
+}
+@keyframes bike-puff {
+  from {
+    opacity: 0.9;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: 1.3;
+    translate: -30px -18px;
+  }
+}

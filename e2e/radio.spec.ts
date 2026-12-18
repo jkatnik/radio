@@ -146,7 +146,8 @@ test("search: a late answer to an earlier query is ignored", async ({ page }) =>
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route(DIRECTORY, async (route) => {
-    const name = new URL(route.request().url()).searchParams.get("name")!;
+    const params = new URL(route.request().url()).searchParams;
+    const name = params.get("name") ?? params.get("tag")!;
     if (name === "stara") await held;
     await route.fulfill({ json: [found(`Wynik ${name}`)] }).catch(() => {});
   });
@@ -331,5 +332,77 @@ test.describe("light view", () => {
     }
     await page.reload();
     await expect(page.getByRole("button", { name: "Widok klasyczny" })).toBeVisible();
+  });
+});
+
+test.describe("bike weather", () => {
+  test.use({ classic: false });
+  const forecast = (page: Page) => {
+    const column = (value: (i: number) => unknown) => Array.from({ length: 48 }, (_, i) => value(i));
+    return page.route("https://api.open-meteo.com/**", (route) =>
+      route.fulfill({
+        json: {
+          hourly: {
+            time: column((i) => `2026-12-${15 + Math.floor(i / 24)}T${String(i % 24).padStart(2, "0")}:00`),
+            temperature_2m: column(() => 3),
+            precipitation_probability: column((i) => (i === 17 ? 40 : 5)),
+            precipitation: column((i) => (i === 17 ? 1.4 : 0)),
+            weather_code: column((i) => (i === 10 ? 61 : 0)),
+            is_day: column(() => 1),
+          },
+        },
+      }),
+    );
+  };
+  const van = (page: Page) => page.getByRole("button", { name: /^Bus: .*Prognoza/ });
+  const strip = (page: Page) => page.getByRole("dialog", { name: "Prognoza" });
+
+  test("in the morning a vehicle opens and closes the forecast; not in the classic view", async ({ page }) => {
+    await forecast(page);
+    await page.clock.setFixedTime(new Date(2026, 11, 15, 7));
+    await page.reload();
+    for (const next of ["Widok lekki", "Widok klasyczny"]) {
+      await expect(strip(page)).toBeHidden();
+      await van(page).click();
+      await expect(strip(page)).toContainText("Bus: deszcz 40% 16–17");
+      await expect(strip(page).getByRole("img", { name: "10:00: deszcz" })).toBeVisible();
+      await expect(strip(page).getByRole("img", { name: "14:00: bezchmurnie" })).toBeVisible();
+      await strip(page).getByRole("button", { name: "Jutro" }).click();
+      await expect(strip(page)).toContainText("Motocykl: można jechać");
+      await expect(strip(page)).toContainText("bez opadów");
+      await strip(page).getByRole("button", { name: "Dziś" }).click();
+      // The vehicle lies under the backdrop: a tap there closes the strip, as a second tap on it does.
+      const box = (await van(page).boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(strip(page)).toBeHidden();
+      await page.getByRole("button", { name: next }).click();
+    }
+    await expect(player(page)).toBeVisible();
+    await expect(van(page)).toHaveCount(0);
+  });
+
+  test("the badge sits in the bottom right corner and drives only when motion is welcome", async ({ page }) => {
+    await forecast(page);
+    await page.clock.setFixedTime(new Date(2026, 11, 15, 7));
+    await page.reload();
+    const size = page.viewportSize()!;
+    const box = (await van(page).boundingBox())!;
+    expect([size.width - box.x - box.width, size.height - box.y - box.height]).toEqual([12, 12]);
+    const running = () => van(page).evaluate((button) => button.getAnimations({ subtree: true }).length);
+    expect(await running()).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await running()).toBe(0);
+    await page.getByRole("button", { name: "Szukaj stacji" }).click();
+    await expect(van(page)).toBeHidden();
+  });
+
+  test("nothing after nine, unless ?bike asks for it", async ({ page }) => {
+    await forecast(page);
+    await page.clock.setFixedTime(new Date(2026, 11, 15, 12));
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Widok lekki" })).toBeVisible();
+    await expect(van(page)).toHaveCount(0);
+    await page.goto("/?bike");
+    await expect(van(page)).toBeVisible();
   });
 });

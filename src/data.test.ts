@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { parseStations, searchDirectory } from "./directory";
+import { parseStations, queries, searchDirectory } from "./directory";
 import { BUILTIN, initials, isHttps, matches } from "./stations";
 import { caption } from "./sky.js";
 import { load, save } from "./storage";
@@ -94,4 +94,15 @@ test("remembers the light view; an unknown view means the animated one", () => {
   expect(load().view).toBe("light");
   stored(JSON.stringify({ view: "other" }));
   expect(load().view).toBe("sky");
+});
+
+test("directory queries: a language asks everywhere, anything else by name and by tag in Poland", () => {
+  for (const word of ["Włoski", "italian"]) expect(queries(word)).toEqual([{ language: "italian" }]);
+  expect(queries("Jazz")).toEqual([{ name: "Jazz", countrycode: "PL" }, { tag: "jazz", countrycode: "PL" }]);
+});
+
+test("directory queries: a country, alone or with a genre", () => {
+  for (const [word, countrycode] of [["USA", "US"], ["amerykańskie", "US"], ["brytyjskie", "GB"], ["Wielka Brytania", "GB"], ["hiszpańskie", "ES"]]) expect(queries(word!)).toEqual([{ countrycode }]);
+  expect(queries("uk rock")).toEqual([{ name: "rock", countrycode: "GB" }, { tag: "rock", countrycode: "GB" }]);
+  expect(queries("Ukraina")).toHaveLength(2);
 });

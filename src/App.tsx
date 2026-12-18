@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
+import { Bike, useForecast } from "./Bike";
 import { searchDirectory } from "./directory";
 import { canPrompt, dismiss, dismissedRecently, isInstalled, isIos, onInstallChange, prompt } from "./install";
 import { HEART } from "./heart";
@@ -68,6 +69,7 @@ export function App() {
   const [text, setText] = useState("");
   const query = text.trim();
   const directory = useDirectory(query);
+  const forecast = useForecast(view !== "classic");
 
   useEffect(() => save({ favourites, last: state.station, volume, view: chosen }), [favourites, state.station, volume, chosen]);
 
@@ -125,6 +127,9 @@ export function App() {
     return (
       <>
         {viewSwitch}
+        <div className="bike-corner driving">
+          <Bike forecast={forecast} />
+        </div>
         <Sky
           state={state}
           statusText={STATUS_TEXT[state.status]}
@@ -165,7 +170,7 @@ export function App() {
               type="search"
               autoComplete="off"
               maxLength={60}
-              placeholder="Szukaj stacji"
+              placeholder="Nazwa, gatunek, język"
               value={text}
               onChange={(event) => setText(event.target.value)}
               className="min-h-11 w-full rounded-lg border border-line bg-surface-raised px-3 text-base placeholder:text-ink-muted sm:ml-auto sm:w-72 sm:text-sm"
@@ -194,7 +199,13 @@ export function App() {
           <InstallOffer />
         </main>
 
-        <PlayerBar state={state} volume={volume} onVolume={changeVolume} />
+        <PlayerBar state={state} volume={volume} onVolume={changeVolume}>
+          {view === "light" && (
+            <div className="bike-corner">
+              <Bike forecast={forecast} />
+            </div>
+          )}
+        </PlayerBar>
       </div>
     </>
   );
@@ -251,7 +262,7 @@ function Tile({ station }: { station: Station }) {
   );
 }
 
-function PlayerBar({ state: { station, status }, volume, onVolume }: { state: PlayerState; volume: number; onVolume: (value: number) => void }) {
+function PlayerBar({ state: { station, status }, volume, onVolume, children }: { state: PlayerState; volume: number; onVolume: (value: number) => void; children: ReactNode }) {
   const on = status !== "stopped";
   return (
     <footer className="player fixed inset-x-0 bottom-0 border-t border-line bg-surface-raised">
@@ -288,6 +299,7 @@ function PlayerBar({ state: { station, status }, volume, onVolume }: { state: Pl
           </label>
         )}
       </div>
+      {children}
     </footer>
   );
 }

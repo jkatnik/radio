@@ -119,7 +119,7 @@ export function Sky(props: Props) {
             autoComplete="off"
             maxLength={60}
             aria-label="Szukaj stacji"
-            placeholder="Szukaj stacji"
+            placeholder="Nazwa, gatunek, język"
             value={text}
             onChange={(event) => onText(event.target.value)}
           />
