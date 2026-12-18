@@ -1,6 +1,6 @@
 import { type SVGProps, useEffect, useState } from "react";
 import "./bike.css";
-import { decimal, degrees, drops, fetchForecast, type Forecast, type Hour, type Kind, kind, reasons, RIDES } from "./bike";
+import { decimal, degrees, fetchForecast, type Forecast, type Hour, type Kind, kind, level, LEVELS, reasons, RIDES } from "./bike";
 
 const REFRESH = 30 * 60_000;
 /** The forecast, asked for again every half an hour; null until it comes. Nothing is asked for while inactive. */
@@ -38,7 +38,7 @@ export function useForecast(active: boolean): Forecast | null {
 }
 
 /** A red motorcycle when the weather allows it, a silver van when not. A tap opens the forecast. */
-export function Bike({ forecast }: { forecast: Forecast | null }) {
+export function Bike({ forecast, onOpen }: { forecast: Forecast | null; onOpen?: (open: boolean) => void }) {
   const [next, setNext] = useState(false);
   if (!forecast) return null;
   const today = reasons(forecast.today);
@@ -51,7 +51,7 @@ export function Bike({ forecast }: { forecast: Forecast | null }) {
         {today.length ? <Van /> : <Motorcycle />}
         <span className="road" aria-hidden="true" />
       </button>
-      <div id="bike-forecast" popover="auto" role="dialog" aria-label="Prognoza">
+      <div id="bike-forecast" popover="auto" role="dialog" aria-label="Prognoza" onToggle={(event) => onOpen?.(event.newState === "open")}>
         {forecast.tomorrow && (
           <div className="days">
             {["Dziś", "Jutro"].map((day, i) => (
@@ -61,23 +61,22 @@ export function Bike({ forecast }: { forecast: Forecast | null }) {
             ))}
           </div>
         )}
-        <p>{why.length ? `Bus: ${why.join(", ")}` : "Motocykl: można jechać"}</p>
+        {why.length > 0 && <p>{why.join(" · ")}</p>}
         <Chart hours={hours} ride={why.length ? Van : Motorcycle} />
-        <p className="bike-legend">
-          Krople: 1 mżawka, 2 deszcz, 3 ulewa · mm na godzinę ·{" "}
-          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-            Open-Meteo
-          </a>
-        </p>
+        <a className="source" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+          Open-Meteo
+        </a>
       </div>
     </div>
   );
 }
 
 const x = (i: number) => 12.5 + i * 25;
-const DROP = "M0-4.5C2-1.5 3.2 0 3.2 1.4a3.2 3.2 0 0 1-6.4 0C-3.2 0-2-1.5 0-4.5z";
+// The foot of the rain bars and the height of one level of the scale.
+const BASE = 208;
+const STEP = 16;
 
-/** The day as a landscape: weather in the sky, temperature as hills, the road below them, then the rain. */
+/** The day as a landscape: weather in the sky, temperature as hills, the road below them, then the rain on a named scale. */
 function Chart({ hours, ride: Ride }: { hours: Hour[]; ride: typeof Van }) {
   const temps = hours.map(({ temp }) => temp);
   const low = Math.min(...temps);
@@ -85,28 +84,31 @@ function Chart({ hours, ride: Ride }: { hours: Hour[]; ride: typeof Van }) {
   const tempY = (temp: number) => 100 - ((temp - low) / span) * 48;
   // A smooth ridge through the hourly values.
   const ridge = temps.map((temp, i) => (i ? `C${x(i) - 12.5} ${tempY(temps[i - 1]!)} ${x(i) - 12.5} ${tempY(temp)} ${x(i)} ${tempY(temp)}` : `M0 ${tempY(temp)}H${x(0)}`)).join("") + "H375";
-  const rain = hours.some(({ mm }) => mm > 0);
   return (
-    <svg className="chart" viewBox="0 0 375 268" role="group" aria-label="Prognoza godzinowa">
+    <svg className="chart" viewBox="-36 0 411 258" role="group" aria-label="Prognoza godzinowa">
       <path className="hills" d={`${ridge}V140H0z`} />
       <path className="ridge" d={ridge} />
       <rect className="lane" y="132" width="375" height="16" />
       <path className="dashes" d="M0 140H375" />
-      <text className="row" x="4" y="164">ile pada</text>
-      {!rain && <text className="wet" x="187" y="190">bez opadów</text>}
-      <text className="row" x="4" y="232">szansa opadów</text>
+      {LEVELS.map((name, i) => (
+        <g key={name}>
+          <path className="scale" d={`M0 ${BASE - (i + 1) * STEP}H375`} />
+          <text className="row" x="-35" y={BASE - (i + 1) * STEP + 3}>
+            {name}
+          </text>
+        </g>
+      ))}
+      <path className="base" d={`M0 ${BASE}H375`} />
       {hours.map(({ hour, temp, chance, mm, code, day }, i) => (
         <g key={hour}>
           {RIDES.includes(hour) && (
             <>
-              <rect className="ride" x={x(i) - 12.5} y="150" width="25" height="118" rx="8" />
+              <rect className="ride" x={x(i) - 12.5} y="150" width="25" height="106" rx="8" />
               <Ride x={x(i) - 19} y={117} width={38} height={26} />
             </>
           )}
-          {Array.from({ length: drops(mm) }, (_, n) => (
-            <path key={n} className="drop" d={DROP} transform={`translate(${x(i)} ${201 - n * 11})`} />
-          ))}
-          {/* Narrow screens keep every second column, the rides among them. */}
+          {mm > 0 && <rect className={`fall level-${level(mm)}`} x={x(i) - 7} y={BASE - level(mm) * STEP} width="14" height={level(mm) * STEP} rx="2" />}
+          {/* Numbers in every second column only, the rides among them. */}
           <g className={i % 2 ? "odd" : undefined}>
             <Weather at={hour} kind={kind(code)} day={day} transform={`translate(${x(i)} 16) scale(.8)`} />
             <text x={x(i)} y={tempY(temp) - 7}>
@@ -117,10 +119,12 @@ function Chart({ hours, ride: Ride }: { hours: Hour[]; ride: typeof Van }) {
                 {decimal(mm)}
               </text>
             )}
-            <text className="wet" x={x(i)} y="248">
-              {chance}%
-            </text>
-            <text x={x(i)} y="264">
+            {chance > 0 && (
+              <text className="wet" x={x(i)} y="236">
+                {chance}%
+              </text>
+            )}
+            <text x={x(i)} y="252">
               {hour}
             </text>
           </g>

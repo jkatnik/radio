@@ -364,12 +364,11 @@ test.describe("bike weather", () => {
     for (const next of ["Widok lekki", "Widok klasyczny"]) {
       await expect(strip(page)).toBeHidden();
       await van(page).click();
-      await expect(strip(page)).toContainText("Bus: deszcz 40% 16–17");
+      await expect(strip(page)).toContainText("deszcz 40% 16–17");
       await expect(strip(page).getByRole("img", { name: "10:00: deszcz" })).toBeVisible();
       await expect(strip(page).getByRole("img", { name: "14:00: bezchmurnie" })).toBeVisible();
       await strip(page).getByRole("button", { name: "Jutro" }).click();
-      await expect(strip(page)).toContainText("Motocykl: można jechać");
-      await expect(strip(page)).toContainText("bez opadów");
+      await expect(strip(page).locator("p")).toHaveCount(0);
       await strip(page).getByRole("button", { name: "Dziś" }).click();
       // The vehicle lies under the backdrop: a tap there closes the strip, as a second tap on it does.
       const box = (await van(page).boundingBox())!;
@@ -394,6 +393,26 @@ test.describe("bike weather", () => {
     expect(await running()).toBe(0);
     await page.getByRole("button", { name: "Szukaj stacji" }).click();
     await expect(van(page)).toBeHidden();
+  });
+
+  test("the clouds leave the middle for the forecast and come back", async ({ page }) => {
+    await forecast(page);
+    await page.clock.setFixedTime(new Date(2026, 11, 15, 7));
+    await page.reload();
+    const size = page.viewportSize()!;
+    // How many clouds have their centre in the middle half of the screen's height.
+    const inTheMiddle = () =>
+      page.locator(".sky-cloud:not([hidden])").evaluateAll((clouds, height) => clouds.filter((cloud) => {
+        const { top, bottom } = cloud.getBoundingClientRect();
+        return Math.abs((top + bottom) / 2 - height / 2) < height / 5;
+      }).length, size.height);
+    await page.clock.runFor(100);
+    const before = await inTheMiddle();
+    expect(before).toBeGreaterThan(0);
+    await van(page).click();
+    await expect.poll(inTheMiddle).toBe(0);
+    await page.keyboard.press("Escape");
+    await expect.poll(inTheMiddle).toBe(before);
   });
 
   test("the vehicle stays at any hour", async ({ page }) => {

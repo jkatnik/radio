@@ -11,37 +11,31 @@
     }
   }
 
-  /* The forecast is a cloud: no frame, the puffs along the top are its edge. */
+  /* The forecast stands in the middle of the screen, without a frame: a soft haze behind keeps it readable. */
   & [popover] {
-    --mist: #fff;
+    --haze: 232 244 255;
     box-sizing: border-box;
-    inset: auto 0 var(--sheet-bottom, 0);
+    inset: 0 0 var(--sheet-bottom, 0);
     width: 100%;
     max-width: 36rem;
+    height: fit-content;
     max-height: calc(100% - var(--sheet-bottom, 0px));
-    margin: 0 auto;
-    padding: 46px 10px calc(14px + env(safe-area-inset-bottom));
+    margin: auto;
+    padding: 8px 10px;
     border: 0;
-    background:
-      radial-gradient(circle closest-side, var(--mist) 98%, transparent) 10px 4px / 96px 96px repeat-x,
-      radial-gradient(circle closest-side, var(--mist) 98%, transparent) 62px 20px / 70px 70px repeat-x,
-      linear-gradient(var(--mist), var(--mist)) 0 50px / 100% 100% no-repeat;
+    background: radial-gradient(closest-side, rgb(var(--haze) / 0.95) 70%, rgb(var(--haze) / 0));
     color: #0f2a52;
     text-align: center;
   }
   & [popover]::backdrop {
-    background: rgb(15 42 82 / 0.35);
+    background: rgb(var(--haze, 232 244 255) / 0.35);
   }
   & p {
     font-weight: 700;
   }
-  & .bike-legend {
-    font-size: 12px;
-    font-weight: 400;
-
-    & a {
-      text-decoration: underline;
-    }
+  & .source {
+    font: 400 11px Inter, system-ui, sans-serif;
+    opacity: 0.7;
   }
   & .days {
     display: flex;
@@ -108,8 +102,26 @@
     fill: #1b6fe0;
     opacity: 0.12;
   }
-  & .drop {
+  & .rain {
+    font: 600 14px Inter, system-ui, sans-serif;
+  }
+  & .scale {
+    stroke: currentColor;
+    stroke-dasharray: 3 4;
+    opacity: 0.25;
+  }
+  & .base {
+    stroke: currentColor;
+    opacity: 0.5;
+  }
+  & .fall {
+    fill: #8ab8f0;
+  }
+  & .level-2 {
     fill: #3b6fd8;
+  }
+  & .level-3 {
+    fill: #1d3f94;
   }
   & .sun {
     fill: #f9b200;
@@ -133,10 +145,8 @@
     stroke-width: 4;
   }
 }
-@media (width < 40rem) {
-  .bike .odd {
-    display: none;
-  }
+.bike .odd {
+  display: none;
 }
 
 /* The graphic views: a round badge in the bottom right corner, a little window onto the road. */
@@ -180,16 +190,6 @@
     & p {
       font-size: 16px;
     }
-    & .bike-legend {
-      font-family: Inter, system-ui, sans-serif;
-      font-size: 12px;
-    }
-  }
-}
-/* On a narrow screen the sheet ends above the badge: a second tap on it closes the sheet. */
-@media (width < 56rem) {
-  .bike-corner {
-    --sheet-bottom: calc(env(safe-area-inset-bottom) + 146px);
   }
 }
 body:has(.sky-night) .bike-corner {
@@ -198,14 +198,17 @@ body:has(.sky-night) .bike-corner {
     background: linear-gradient(#0d1a44, #2a3f7a 62%, #2f5a45 62%);
   }
   & [popover] {
-    --mist: #1d2f66;
+    --haze: 13 26 68;
     color: #fff;
 
     & .wet {
       fill: #9fc1ff;
     }
-    & .drop {
-      fill: #9fc1ff;
+    & .level-2 {
+      fill: #5b92f0;
+    }
+    & .level-3 {
+      fill: #d0e2ff;
     }
     & .hills {
       fill: #3f7a5a;
@@ -235,9 +238,6 @@ body:has(#sky-search[open]) .bike-corner {
       width: 84px;
     }
   }
-  & [popover] {
-    box-shadow: none;
-  }
 }
 @media (width < 56rem) {
   .light .bike-corner {
@@ -246,27 +246,19 @@ body:has(#sky-search[open]) .bike-corner {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The forecast slides up from the bottom and back. It only moves after a tap. */
+  /* The forecast grows out of the middle and shrinks back. It only moves after a tap. */
   .bike [popover] {
-    translate: 0 calc(100% + 160px);
-    transition: translate 0.35s ease, overlay 0.35s allow-discrete, display 0.35s allow-discrete;
+    opacity: 0;
+    scale: 0.7;
+    transition: opacity 0.35s ease, scale 0.35s ease, overlay 0.35s allow-discrete, display 0.35s allow-discrete;
 
-    &::backdrop {
-      background: transparent;
-      transition: background-color 0.35s, overlay 0.35s allow-discrete, display 0.35s allow-discrete;
-    }
     &:popover-open {
-      translate: 0 0;
+      opacity: 1;
+      scale: 1;
 
-      &::backdrop {
-        background: rgb(15 42 82 / 0.35);
-      }
       @starting-style {
-        translate: 0 calc(100% + 160px);
-
-        &::backdrop {
-          background: transparent;
-        }
+        opacity: 0;
+        scale: 0.7;
       }
     }
   }
@@ -313,4 +305,8 @@ body:has(#sky-search[open]) .bike-corner {
     scale: 1.3;
     translate: -30px -18px;
   }
+}
+/* The light view has nothing that moves out of the way: the haze is the sky itself, and covers the stations. */
+.light [popover]::backdrop {
+  background: linear-gradient(rgb(170 217 252 / 0.97), rgb(232 244 255 / 0.97));
 }

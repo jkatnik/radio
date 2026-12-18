@@ -47,7 +47,8 @@ export function createSky(root, { ios, onTap, onFavourite, onVolume }) {
     mode = "stopped",
     favs = new Set(),
     vol = -1,
-    searching = false;
+    searching = false,
+    aside = false;
 
   /* ---------- stations: a tap on a cloud plays it, a tap on the playing one stops it ---------- */
   function add({ id, name }) {
@@ -94,7 +95,7 @@ export function createSky(root, { ios, onTap, onFavourite, onVolume }) {
     }
   });
   /** Takes over what the app knows. The first call also builds the whole scene. */
-  function update({ stations, current, status, favourites, volume, search }) {
+  function update({ stations, current, status, favourites, volume, search, clear }) {
     const number = (s) => {
         const i = S.findIndex((o) => o.id === s.id);
         return i < 0 ? add(s) : i;
@@ -102,12 +103,14 @@ export function createSky(root, { ios, onTap, onFavourite, onVolume }) {
       before_ = cur,
       crew_ = crew + "",
       opened = search !== searching,
+      moved = clear !== aside,
       first = !W;
     known.splice(0, known.length, ...stations.map(number));
     cur = current ? number(current) : known[0];
     favs = new Set(favourites.map(number));
     mode = status;
     searching = search;
+    aside = clear;
     if (volume !== vol) {
       vol = volume;
       east = ios ? 0.7 : volume;
@@ -115,9 +118,9 @@ export function createSky(root, { ios, onTap, onFavourite, onVolume }) {
     }
     if (first) size();
     else {
-      if (opened) places();
+      if (opened || moved) places();
       gather();
-      if (opened || cur !== before_ || crew + "" !== crew_) arrange();
+      if (opened || moved || cur !== before_ || crew + "" !== crew_) arrange();
       if (opened && search) scare();
     }
     marks();
@@ -165,6 +168,13 @@ export function createSky(root, { ios, onTap, onFavourite, onVolume }) {
       N = list.length;
     if (!searching) {
       slots = list.map(([x, y], i) => ({ x: x * W, y: y * H + (i ? SAFE * 0.5 : 0), k: i ? 1 : 1.42 }));
+      /* The forecast takes the middle: a wide sky parts to the sides, a tall one up and down. */
+      if (aside)
+        slots = slots.map(({ x, y }, i) =>
+          W > H
+            ? { x: x < W / 2 || !i ? x * 0.3 : W - (W - x) * 0.3, y, k: 0.75 }
+            : { x: W / 2 + (x - W / 2 || (i % 2 ? 1 : -1) * W * 0.12) * 1.25, y: y < H / 2 ? HZ + CW * (0.12 + (i % 3) * 0.16) : H - CW * (0.2 + (i % 3) * 0.2), k: 0.7 },
+        );
       return;
     }
     const cols = W < 640 ? 2 : 3,
@@ -507,7 +517,7 @@ export function createSky(root, { ios, onTap, onFavourite, onVolume }) {
   /** What is going on, under the cloud in the middle. While the radio plays there is nothing to say. */
   function lettering(t, A) {
     const text = mode === "connecting" ? "Łączenie…" : mode === "error" ? "Stacja nie odpowiada" : "";
-    if (!text || searching) return;
+    if (!text || searching || aside) return;
     const h = home[cur],
       z = W < 700 || H < 520 ? 17 : 24;
     for (const front of [HALO, NAVY]) letters(text, h.cx, h.cy + CW * h.k * 0.27 + z * 1.8, z, { front, wave: calm.matches ? null : [t / 1000, 2] });

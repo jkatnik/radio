@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { drops, type Hour, kind, parseForecast, reasons } from "./bike";
+import { type Hour, kind, level, parseForecast, reasons } from "./bike";
 
 const day = (change: (hour: Hour) => Partial<Hour> = () => ({})) =>
   Array.from({ length: 15 }, (_, i) => {
@@ -46,8 +46,8 @@ test("forecast: rain belongs to the hour it starts in; anything missing gives no
   expect(parseForecast(body(), new Date(2026, 11, 14))).toBeNull();
 });
 
-test("drops: drizzle, rain, downpour", () => {
-  expect([0, 0.1, 0.5, 2.4, 2.5].map(drops)).toEqual([0, 1, 2, 2, 3]);
+test("rain levels: drizzle, rain, downpour", () => {
+  expect([0, 0.1, 0.5, 2.4, 2.5].map(level)).toEqual([0, 1, 2, 2, 3]);
 });
 
 test("weather codes", () => {

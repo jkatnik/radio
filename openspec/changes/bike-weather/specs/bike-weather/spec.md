@@ -22,7 +22,7 @@ Ocena SHALL być „tak” (czerwony motocykl; inaczej srebrny bus) tylko wtedy,
 - **THEN** widać srebrny bus, a na pasku prognozy przedział i procent
 
 ### Requirement: Pasek prognozy
-Po dotknięciu pojazdu aplikacja SHALL pokazać dzisiejszą, a po wybraniu „Jutro” jutrzejszą temperaturę, szansę opadów i ich ilość w mm (na jednym obrazku; ilość także jako 1–3 krople, a przy braku opadów napis „bez opadów”) godzina po godzinie od 4 do 18, z wartościami liczbowymi, ikoną pogody (słońce lub księżyc, częściowe zachmurzenie, chmury, deszcz, śnieg) i wyróżnionymi porami przejazdu, a także powód odmowy i źródło prognozy.
+Po dotknięciu pojazdu aplikacja SHALL pokazać dzisiejszą, a po wybraniu „Jutro” jutrzejszą temperaturę, szansę opadów i ich ilość w mm (na jednym obrazku; ilość jako słupki na skali mżawka, deszcz, ulewa, bez zbędnych napisów) godzina po godzinie od 4 do 18, z wartościami liczbowymi co drugą godzinę, ikoną pogody (słońce lub księżyc, częściowe zachmurzenie, chmury, deszcz, śnieg) i wyróżnionymi porami przejazdu, a także powód odmowy i źródło prognozy.
 
 #### Scenario: Otwarcie i zamknięcie
 - **WHEN** użytkownik dotyka pojazdu, a potem dotyka go drugi raz
@@ -59,7 +59,7 @@ Ocena na dziś SHALL być widoczna w widoku animowanym i lekkim o każdej porze 
 - **THEN** pojazdu nie ma
 
 ### Requirement: Tarcza i ruch
-W widoku animowanym pojazd SHALL stać na okrągłej tarczy w prawym dolnym rogu i jechać przez minutę. Pasek prognozy SHALL wysuwać się i chować z animacją w obu widokach. W widoku lekkim pojazd SHALL stać na tarczy w prawym dolnym rogu nad odtwarzaczem i MUST być nieruchomy, a przy ustawieniu systemu „mniej ruchu” nic nie może się animować.
+W widoku animowanym pojazd SHALL stać na okrągłej tarczy w prawym dolnym rogu i jechać przez minutę. Prognoza SHALL pojawiać się z animacją na środku ekranu, bez ramki, a w widoku animowanym chmurki MUST w tym czasie ustąpić ze środka. W widoku lekkim pojazd SHALL stać na tarczy w prawym dolnym rogu nad odtwarzaczem i MUST być nieruchomy, a przy ustawieniu systemu „mniej ruchu” nic nie może się animować.
 
 #### Scenario: Mniej ruchu
 - **WHEN** system prosi o mniej ruchu

@@ -64,8 +64,9 @@ export function reasons(hours: Hour[]): string[] {
   return found;
 }
 
-/** Drops drawn for an hour: 0 dry, 1 drizzle, 2 rain, 3 downpour. */
-export const drops = (mm: number) => (mm <= 0 ? 0 : mm < 0.5 ? 1 : mm < 2.5 ? 2 : 3);
+export const LEVELS = ["mżawka", "deszcz", "ulewa"];
+/** How hard it rains in an hour: 0 not at all, then 1–3 as in LEVELS. */
+export const level = (mm: number) => (mm <= 0 ? 0 : mm < 0.5 ? 1 : mm < 2.5 ? 2 : 3);
 
 export type Kind = "clear" | "partly" | "cloud" | "rain" | "snow";
 

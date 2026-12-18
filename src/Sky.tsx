@@ -18,6 +18,7 @@ type Props = {
   onPlay: (station: Station) => void;
   onStop: () => void;
   onToggleFavourite: (station: Station) => void;
+  clear: boolean;
   text: string;
   onText: (text: string) => void;
   sections: { title: string; stations: Station[] }[];
@@ -28,7 +29,7 @@ type Props = {
 
 /** The animated view. The picture and the buttons on the clouds belong to sky.js, the search panel to React. */
 export function Sky(props: Props) {
-  const { state, stations, favourites, volume, volumeWorks, text, onText, sections, notice } = props;
+  const { state, stations, favourites, volume, volumeWorks, clear, text, onText, sections, notice } = props;
   const root = useRef<HTMLElement>(null);
   const engine = useRef<Engine>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -46,7 +47,7 @@ export function Sky(props: Props) {
     if (station) props.onToggleFavourite(station);
   });
   const onVolume = useEffectEvent((value: number) => props.onVolume(value));
-  const update = useEffectEvent(() => engine.current?.update({ stations, current: state.station, status: state.status, favourites, volume, search }));
+  const update = useEffectEvent(() => engine.current?.update({ stations, current: state.station, status: state.status, favourites, volume, search, clear }));
 
   useEffect(() => {
     const sky = createSky(root.current!, {
@@ -62,7 +63,7 @@ export function Sky(props: Props) {
     };
   }, [volumeWorks]);
   // Only what the picture shows; `stations` is a new array on every render, but follows from `favourites`.
-  useEffect(() => update(), [volumeWorks, state, favourites, volume, search]);
+  useEffect(() => update(), [volumeWorks, state, favourites, volume, search, clear]);
 
   function open() {
     onText("");

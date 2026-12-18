@@ -9,6 +9,8 @@ export type SkyState = {
   volume: number;
   /** The search panel is open: the clouds run away to the left. */
   search: boolean;
+  /** The forecast is open: the clouds leave the middle. */
+  clear: boolean;
 };
 
 export type Sky = {

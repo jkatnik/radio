@@ -70,6 +70,7 @@ export function App() {
   const query = text.trim();
   const directory = useDirectory(query);
   const forecast = useForecast(view !== "classic");
+  const [forecastOpen, setForecastOpen] = useState(false);
 
   useEffect(() => save({ favourites, last: state.station, volume, view: chosen }), [favourites, state.station, volume, chosen]);
 
@@ -101,6 +102,7 @@ export function App() {
 
   function show(next: View) {
     setText("");
+    setForecastOpen(false);
     setView(next);
     setChosen(next);
   }
@@ -128,7 +130,7 @@ export function App() {
       <>
         {viewSwitch}
         <div className="bike-corner driving">
-          <Bike forecast={forecast} />
+          <Bike forecast={forecast} onOpen={setForecastOpen} />
         </div>
         <Sky
           state={state}
@@ -141,6 +143,7 @@ export function App() {
           onPlay={player.play}
           onStop={player.stop}
           onToggleFavourite={toggleFavourite}
+          clear={forecastOpen}
           text={text}
           onText={setText}
           sections={sections}
