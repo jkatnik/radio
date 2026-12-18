@@ -14,5 +14,5 @@
 
 ## 3. Wdrożenie
 
-- [ ] 3.1 Wypchnąć `main`; workflow jest zielony, a strona pokazuje nowy widok
+- [x] 3.1 Wypchnąć `main`; workflow jest zielony, a strona pokazuje nowy widok
 - [ ] 3.2 Z użytkownikiem sprawdzić obciążenie procesora na starym tablecie
