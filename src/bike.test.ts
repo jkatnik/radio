@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { drops, type Hour, inWindow, kind, parseForecast, reasons } from "./bike";
+import { drops, type Hour, kind, parseForecast, reasons } from "./bike";
 
 const day = (change: (hour: Hour) => Partial<Hour> = () => ({})) =>
   Array.from({ length: 15 }, (_, i) => {
@@ -20,11 +20,6 @@ test("van: frost, rain or a wet road", () => {
   expect(reasons(day(({ hour }) => (hour >= 4 && hour < 7 ? { mm: 1 } : {})))).toEqual(["mokra droga: 3,0 mm 4–8"]);
   expect(reasons(day(({ hour }) => (hour >= 12 && hour < 16 ? { mm: 0.1 } : {})))).toEqual([]);
   expect(reasons(day(({ hour }) => (hour >= 8 && hour < 12 ? { mm: 2 } : {})))).toEqual([]);
-});
-
-test("window: weekdays 5:00–9:00", () => {
-  const at = (date: number, hour: number, minute = 0) => inWindow(new Date(2026, 11, date, hour, minute));
-  expect([at(15, 5), at(15, 8, 59), at(15, 4, 59), at(15, 9), at(19, 7), at(20, 7)]).toEqual([true, true, false, false, false, false]);
 });
 
 const TODAY = new Date(2026, 11, 15);

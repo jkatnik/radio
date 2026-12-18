@@ -1,26 +1,22 @@
 import { type SVGProps, useEffect, useState } from "react";
 import "./bike.css";
-import { decimal, degrees, drops, fetchForecast, type Forecast, type Hour, inWindow, type Kind, kind, reasons, RIDES } from "./bike";
+import { decimal, degrees, drops, fetchForecast, type Forecast, type Hour, type Kind, kind, reasons, RIDES } from "./bike";
 
 const REFRESH = 30 * 60_000;
-/** ?bike shows the vehicle at any time of any day. */
-const forced = new URLSearchParams(location.search).has("bike");
-
-/** Today's forecast during the morning window, otherwise null. Nothing is asked for while inactive. */
+/** The forecast, asked for again every half an hour; null until it comes. Nothing is asked for while inactive. */
 export function useForecast(active: boolean): Forecast | null {
   const [forecast, setForecast] = useState<Forecast | null>(null);
   useEffect(() => {
     if (!active) return;
     const controller = new AbortController();
     let asked = 0;
+    let day = 0;
     function tick() {
       const now = new Date();
-      if (!forced && !inWindow(now)) {
-        asked = 0;
-        return setForecast(null);
-      }
-      if (now.getTime() - asked < REFRESH) return;
+      // A new day does not wait for the half hour.
+      if (now.getTime() - asked < REFRESH && now.getDate() === day) return;
       asked = now.getTime();
+      day = now.getDate();
       fetchForecast(controller.signal)
         .catch(() => null)
         .then((result) => {

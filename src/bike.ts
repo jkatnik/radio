@@ -15,9 +15,6 @@ const URL =
 /** `temp`, `code` and `day` are at `hour`; `chance` and `mm` cover the hour that starts then. */
 export type Hour = { hour: number; temp: number; chance: number; mm: number; code: number; day: boolean };
 
-/** Monday to Friday, 5:00–9:00 device time. */
-export const inWindow = (now: Date) => now.getDay() % 6 !== 0 && now.getHours() >= 5 && now.getHours() < 9;
-
 const two = (n: number) => String(n).padStart(2, "0");
 
 export type Forecast = { today: Hour[]; tomorrow: Hour[] | null };

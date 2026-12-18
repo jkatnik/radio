@@ -2,9 +2,9 @@
 
 Aplikacja ma trzy widoki o wspólnej logice: animowany (domyślny), lekki i klasyczny. Przełącza je w kółko jeden okrągły przycisk w prawym górnym rogu, zawsze w tym samym miejscu, z ikoną następnego widoku.
 
-# Pojazd o poranku
+# Pojazd na rower
 
-Rano widać czerwony motocykl albo srebrny bus, bez podpisu (decyzja użytkownika 2026-12-18). W widoku animowanym jedzie na okrągłej tarczy w prawym dolnym rogu (koła, droga, obłoczki spalin) i po minucie staje; w lekkim stoi nieruchomo na mniejszej tarczy w prawym dolnym rogu, nad odtwarzaczem. Dotknięcie wysuwa od dołu chmurę z prognozą (bez ramki), przełącznik „Dziś / Jutro”. Dzień to krajobraz: ikony pogody na niebie, temperatura jako wzgórza, pod nimi droga z pojazdem w porach przejazdu, niżej krople (1 mżawka, 2 deszcz, 3 ulewa, z mm) i szansa opadów w %. Na wąskim ekranie liczby co druga godzina, krople zawsze. Pasek wysuwa się i chowa. W widoku animowanym ma krój Anybody, a nocą jest granatowy. Przy „mniej ruchu” nic się nie animuje. Style w `src/bike.css`.
+Cały czas widać czerwony motocykl albo srebrny bus, bez podpisu (decyzja użytkownika 2026-12-18). W widoku animowanym jedzie na okrągłej tarczy w prawym dolnym rogu (koła, droga, obłoczki spalin) i po minucie staje; w lekkim stoi nieruchomo na mniejszej tarczy w prawym dolnym rogu, nad odtwarzaczem. Dotknięcie wysuwa od dołu chmurę z prognozą (bez ramki), przełącznik „Dziś / Jutro”. Dzień to krajobraz: ikony pogody na niebie, temperatura jako wzgórza, pod nimi droga z pojazdem w porach przejazdu, niżej krople (1 mżawka, 2 deszcz, 3 ulewa, z mm) i szansa opadów w %. Na wąskim ekranie liczby co druga godzina, krople zawsze. Pasek wysuwa się i chowa. W widoku animowanym ma krój Anybody, a nocą jest granatowy. Przy „mniej ruchu” nic się nie animuje. Style w `src/bike.css`.
 
 # Widok animowany
 

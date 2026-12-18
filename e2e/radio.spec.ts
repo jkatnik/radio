@@ -357,7 +357,7 @@ test.describe("bike weather", () => {
   const van = (page: Page) => page.getByRole("button", { name: /^Bus: .*Prognoza/ });
   const strip = (page: Page) => page.getByRole("dialog", { name: "Prognoza" });
 
-  test("in the morning a vehicle opens and closes the forecast; not in the classic view", async ({ page }) => {
+  test("a vehicle opens and closes the forecast; not in the classic view", async ({ page }) => {
     await forecast(page);
     await page.clock.setFixedTime(new Date(2026, 11, 15, 7));
     await page.reload();
@@ -396,13 +396,12 @@ test.describe("bike weather", () => {
     await expect(van(page)).toBeHidden();
   });
 
-  test("nothing after nine, unless ?bike asks for it", async ({ page }) => {
+  test("the vehicle stays at any hour", async ({ page }) => {
     await forecast(page);
-    await page.clock.setFixedTime(new Date(2026, 11, 15, 12));
-    await page.reload();
-    await expect(page.getByRole("button", { name: "Widok lekki" })).toBeVisible();
-    await expect(van(page)).toHaveCount(0);
-    await page.goto("/?bike");
-    await expect(van(page)).toBeVisible();
+    for (const when of [new Date(2026, 11, 15, 22), new Date(2026, 11, 15, 2)]) {
+      await page.clock.setFixedTime(when);
+      await page.reload();
+      await expect(van(page)).toBeVisible();
+    }
   });
 });
